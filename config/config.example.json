@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "adb": "C:\\Users\\voce\\.borges-android\\tools\\platform-tools\\adb.exe",
+  "scrcpy": "C:\\Users\\voce\\.borges-android\\tools\\scrcpy\\scrcpy.exe",
+  "ffmpeg": "",
+  "phones": [
+    {
+      "serial": "EXEMPLO00001",
+      "name": "Galaxy A54",
+      "model": "SM-A546E",
+      "manufacturer": "samsung",
+      "android": "15",
+      "ports": "27183:27192",
+      "default": true,
+      "use": "Uso geral e posts nas redes"
+    },
+    {
+      "serial": "EXEMPLO00002",
+      "name": "Moto de testes",
+      "model": "moto g54 5G",
+      "manufacturer": "motorola",
+      "android": "14",
+      "ports": "27193:27202",
+      "default": false,
+      "use": "Só para testes, quando eu pedir"
+    }
+  ],
+  "mirror": { "enabled": true },
+  "pointer": { "enabled": true },
+  "media": { "pullFolder": "", "album": "Claude" },
+  "posting": {
+    "throughPhone": true,
+    "needsApproval": true,
+    "phone": "",
+    "fallbackPhones": [],
+    "networks": {
+      "linkedin": { "enabled": true, "account": "" },
+      "x": { "enabled": true, "account": "" },
+      "threads": { "enabled": true, "account": "" },
+      "facebook": { "enabled": true, "account": "" },
+      "instagram": { "enabled": true, "account": "" },
+      "tiktok": { "enabled": false, "account": "" },
+      "youtube": { "enabled": false, "account": "" }
+    },
+    "scheduler": {
+      "enabled": false,
+      "mode": "rehearse",
+      "everyMinutes": 10,
+      "activeHours": { "from": "09:00", "to": "22:00" },
+      "minMinutesBetweenPosts": 60,
+      "maxPostsPerDay": 5,
+      "maxAttempts": 3,
+      "model": "sonnet",
+      "timeoutSeconds": 720
+    }
+  }
+}
