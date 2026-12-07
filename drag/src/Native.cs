@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Runtime.InteropServices;
 
-namespace BorgesAndroid.Drag {
+namespace PhonePilot.Drag {
     // Win32 calls for finding scrcpy's windows and telling whether one is on screen.
     static class Native {
         delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);

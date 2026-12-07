@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-Instala o borges-android: deixa um agente do Claude Code ver e usar o seu celular Android pelo PC.
+Instala o phone-pilot: deixa um agente do Claude Code ver e usar o seu celular Android pelo PC.
 
 .DESCRIPTION
 Sem parâmetros, faz perguntas e explica cada passo. O passo a passo completo está em docs\instalacao.md.
@@ -55,8 +55,8 @@ $script:ConfigTool = Join-Path $repoRoot 'installer\config-tool.mjs'
 $script:ClaudeMcpTool = Join-Path $repoRoot 'installer\claude-mcp.mjs'
 $script:Node = ''
 $script:AdbExe = ''
-$env:BORGES_ANDROID_HOME = $script:HomeDir
-$env:BORGES_ANDROID_CONFIG = $script:ConfigFile
+$env:PHONE_PILOT_HOME = $script:HomeDir
+$env:PHONE_PILOT_CONFIG = $script:ConfigFile
 
 # What uninstall needs to undo: the Claude Code scope and the skill folder chosen at install time.
 function Read-InstallRecord {
@@ -75,9 +75,9 @@ function Get-RepoVersion {
     return ''
 }
 
-# The adb an installed copy uses, in the server's order: BORGES_ADB, config.json, tools\, PATH.
+# The adb an installed copy uses, in the server's order: PHONE_PILOT_ADB, config.json, tools\, PATH.
 function Resolve-InstalledAdb {
-    if ($env:BORGES_ADB -and (Test-Path -LiteralPath $env:BORGES_ADB)) { return $env:BORGES_ADB }
+    if ($env:PHONE_PILOT_ADB -and (Test-Path -LiteralPath $env:PHONE_PILOT_ADB)) { return $env:PHONE_PILOT_ADB }
     $configured = Get-ConfigValue 'adb'
     if ($configured -and (Test-Path -LiteralPath $configured)) { return $configured }
     $copy = Join-Path $script:ToolsDir 'platform-tools\adb.exe'
@@ -89,7 +89,7 @@ function Resolve-InstalledAdb {
 
 function Assert-Installed {
     if (-not (Test-Path -LiteralPath $script:ServerScript) -or -not (Test-Path -LiteralPath $script:ConfigFile)) {
-        throw "O borges-android não está instalado em $($script:HomeDir). Rode o instalador sem -AddPhone, -RemovePhone ou -Posting primeiro."
+        throw "O phone-pilot não está instalado em $($script:HomeDir). Rode o instalador sem -AddPhone, -RemovePhone ou -Posting primeiro."
     }
     $script:Node = (Assert-Node).Path
     $script:AdbExe = Resolve-InstalledAdb
@@ -177,7 +177,7 @@ function Show-Summary([object[]]$Phones, [hashtable]$Claude) {
         Write-Info "Celular: $($p.name) (serial $($p.serial)$mark)"
     }
     if (-not @($config.phones).Count) { Write-Info 'Nenhum celular configurado. Para configurar: install.cmd -AddPhone' }
-    if ($Claude.Mcp) { Write-Info "Claude Code: servidor borges-android (escopo $ClaudeScope) e a skill em $($Claude.Skill)" }
+    if ($Claude.Mcp) { Write-Info "Claude Code: servidor phone-pilot (escopo $ClaudeScope) e a skill em $($Claude.Skill)" }
     $nets = @($config.posting.networks.PSObject.Properties | Where-Object { $_.Value.enabled } | ForEach-Object { $_.Value.label })
     if ($config.posting.throughPhone -and $nets.Count) {
         $robot = if ($config.posting.scheduler.enabled) { 'ligado' } else { 'desligado' }
@@ -193,7 +193,7 @@ function Show-Summary([object[]]$Phones, [hashtable]$Claude) {
 
 function Invoke-FullInstall {
     $total = 8
-    Write-Title "borges-android $(Get-RepoVersion): instalação em $($script:HomeDir)"
+    Write-Title "phone-pilot $(Get-RepoVersion): instalação em $($script:HomeDir)"
     if (-not $script:Unattended) {
         Write-Info 'O instalador explica cada passo antes de fazer. Enter aceita a resposta entre colchetes.'
     }
@@ -201,7 +201,7 @@ function Invoke-FullInstall {
     Write-Step 1 $total 'Node'
     $script:Node = (Assert-Node).Path
 
-    Write-Step 2 $total 'Arquivos do borges-android'
+    Write-Step 2 $total 'Arquivos do phone-pilot'
     Initialize-Folders
     [void](Stop-Components $script:HomeDir)
     $count = Copy-AppFiles $repoRoot $script:AppDir
@@ -216,7 +216,7 @@ function Invoke-FullInstall {
     $phones = @(Invoke-PhoneWizard $PhoneSerial $PhoneName ([bool]$Wifi))
 
     Write-Step 5 $total 'Claude Code'
-    Write-Info 'O Claude Code abre o servidor do borges-android e lê a skill que ensina o agente a usar o celular.'
+    Write-Info 'O Claude Code abre o servidor do phone-pilot e lê a skill que ensina o agente a usar o celular.'
     $skillTarget = if ($SkillDir) { [System.IO.Path]::GetFullPath($SkillDir) } else { Get-DefaultSkillDir }
     $claude = Install-ClaudeParts $skillTarget
 
@@ -284,7 +284,7 @@ function Stop-OwnAdbServer {
 }
 
 function Invoke-Uninstall {
-    Write-Title "Desinstalar o borges-android de $($script:HomeDir)"
+    Write-Title "Desinstalar o phone-pilot de $($script:HomeDir)"
     if (-not (Test-Path -LiteralPath $script:HomeDir)) { Write-Info 'Nada instalado aqui.'; return }
     if (-not $script:Unattended -and -not (Read-YesNo 'Desinstalar?' $false)) { return }
     $record = Read-InstallRecord

@@ -9,9 +9,9 @@ import {
 } from '../lib/state.mjs';
 
 test('state and logs live in the install folder, and each folder is made when first used', () => {
-  const home = mkdtempSync(join(tmpdir(), 'borges-android-casa-'));
+  const home = mkdtempSync(join(tmpdir(), 'phone-pilot-casa-'));
   try {
-    const env = { BORGES_ANDROID_HOME: home };
+    const env = { PHONE_PILOT_HOME: home };
     assert.equal(trayStateFile(env), join(home, 'state', 'tray.json'));
     assert.ok(!existsSync(join(home, 'state')), 'reading the tray file makes nothing');
     assert.equal(ownerFile('R5CT11111111', env), join(home, 'state', 'owner-R5CT11111111.json'));
@@ -28,8 +28,8 @@ test('state and logs live in the install folder, and each folder is made when fi
   }
 });
 
-test('without BORGES_ANDROID_HOME, the folder is .borges-android in the user folder', () => {
-  assert.equal(stateDir({}), join(homedir(), '.borges-android', 'state'));
+test('without PHONE_PILOT_HOME, the folder is .phone-pilot in the user folder', () => {
+  assert.equal(stateDir({}), join(homedir(), '.phone-pilot', 'state'));
   assert.equal(fileSafe('adb-R5CT11111111-AbCd._adb-tls-connect._tcp'), 'adb-R5CT11111111-AbCd._adb-tls-connect._tcp');
   assert.equal(fileSafe('a\\b/c:d e'), 'a_b_c_d_e');
 });

@@ -7,14 +7,14 @@ import { normalizeConfig, portsFor, portsForPhone, watchConfig } from '../lib/co
 
 const A = 'R5CT11111111';
 const B = 'XM0TEST00001';
-const scratch = () => mkdtempSync(join(tmpdir(), 'borges-android-config-'));
+const scratch = () => mkdtempSync(join(tmpdir(), 'phone-pilot-config-'));
 const clean = (dir) => rmSync(dir, { recursive: true, force: true, maxRetries: 10 });
 
 test('watchConfig reads config.json again only when its time or size changes', () => {
   let stamp = { mtimeMs: 1, size: 10 };
   let content = JSON.stringify({ phones: [{ serial: A }] });
   let reads = 0;
-  const read = watchConfig({ BORGES_ANDROID_HOME: 'C:\\casa' }, { stat: () => stamp, read: () => { reads += 1; return content; } });
+  const read = watchConfig({ PHONE_PILOT_HOME: 'C:\\casa' }, { stat: () => stamp, read: () => { reads += 1; return content; } });
   assert.equal(read().config.phones[0].serial, A);
   read();
   read();
@@ -34,7 +34,7 @@ test('watchConfig: a missing file is the defaults; edits apply; the same setting
   const home = scratch();
   try {
     const path = join(home, 'config.json');
-    const read = watchConfig({ BORGES_ANDROID_HOME: home });
+    const read = watchConfig({ PHONE_PILOT_HOME: home });
     let r = read();
     assert.deepEqual([r.path, r.home, r.exists, r.error, r.changed, r.config.phones.length], [path, home, false, '', true, 0]);
     assert.equal(read().changed, false);
@@ -66,7 +66,7 @@ test('watchConfig: a file broken midway keeps the settings read before it, and s
   try {
     const path = join(home, 'config.json');
     writeFileSync(path, JSON.stringify({ phones: [{ serial: A, name: 'Galaxy A55' }] }));
-    const read = watchConfig({ BORGES_ANDROID_HOME: home });
+    const read = watchConfig({ PHONE_PILOT_HOME: home });
     read();
     writeFileSync(path, '{ "phones": [');
     let r = read();
@@ -79,7 +79,7 @@ test('watchConfig: a file broken midway keeps the settings read before it, and s
     r = read();
     assert.deepEqual([r.error, r.changed, r.config.phones[0].serial], ['', true, B]);
 
-    const fresh = watchConfig({ BORGES_ANDROID_HOME: home, BORGES_ANDROID_CONFIG: join(home, 'outro.json') });
+    const fresh = watchConfig({ PHONE_PILOT_HOME: home, PHONE_PILOT_CONFIG: join(home, 'outro.json') });
     writeFileSync(join(home, 'outro.json'), 'nada');
     r = fresh();
     assert.equal(r.path, join(home, 'outro.json'));

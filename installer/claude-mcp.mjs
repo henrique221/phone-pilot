@@ -4,7 +4,7 @@
 //   node claude-mcp.mjs get --name N --scope user|local|project [--cwd DIR] [--home DIR] [--config FILE]
 //   → {"exists":false} or {"exists":true,"scope":"user","entry":{...},"ours":true}
 //
-// `ours` is true when the entry runs this installation's server (BORGES_ANDROID_HOME or the server path).
+// `ours` is true when the entry runs this installation's server (PHONE_PILOT_HOME or the server path).
 
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -37,7 +37,7 @@ export function findEntry({ name, scope, cwd = process.cwd(), config = userConfi
 
 export function isOurs(entry, home) {
   if (!entry || !home) return false;
-  if (entry.env?.BORGES_ANDROID_HOME && samePath(entry.env.BORGES_ANDROID_HOME, home)) return true;
+  if (entry.env?.PHONE_PILOT_HOME && samePath(entry.env.PHONE_PILOT_HOME, home)) return true;
   const server = join(home, 'app', 'server', 'server.mjs');
   return (entry.args || []).some((a) => samePath(a, server));
 }

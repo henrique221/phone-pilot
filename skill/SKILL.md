@@ -1,17 +1,17 @@
 ---
-name: borges-android
-description: Use when a task needs the user's Android phone connected to this PC by USB or Wi-Fi through the borges-android MCP server, such as looking at the phone's screen, opening or using an app on it, taking a phone screenshot, showing the phone in a window, moving photos and videos between the phone and the PC, or posting on a social network from the network's phone app (Instagram, Threads, Facebook, LinkedIn, X, TikTok, YouTube). Also when a borges-android tool fails with [sem-celular], [nao-autorizado], [varios-celulares], [bloqueado], [outra-sessao], [sem-app] or [sem-suporte].
+name: phone-pilot
+description: Use when a task needs the user's Android phone connected to this PC by USB or Wi-Fi through the phone-pilot MCP server, such as looking at the phone's screen, opening or using an app on it, taking a phone screenshot, showing the phone in a window, moving photos and videos between the phone and the PC, or posting on a social network from the network's phone app (Instagram, Threads, Facebook, LinkedIn, X, TikTok, YouTube). Also when a phone-pilot tool fails with [sem-celular], [nao-autorizado], [varios-celulares], [bloqueado], [outra-sessao], [sem-app] or [sem-suporte].
 ---
 
-# borges-android
+# phone-pilot
 
-The borges-android MCP server (`mcp__borges-android__*`) sees and drives the user's Android phones over adb, by USB or Wi-Fi: screenshots, the accessibility tree, taps, swipes, keys, text, Android's share screen and the gallery. It never moves the PC's mouse or keyboard, so the user can keep working while it runs.
+The phone-pilot MCP server (`mcp__phone-pilot__*`) sees and drives the user's Android phones over adb, by USB or Wi-Fi: screenshots, the accessibility tree, taps, swipes, keys, text, Android's share screen and the gallery. It never moves the PC's mouse or keyboard, so the user can keep working while it runs.
 
 Core rule: read the screen with `snapshot`, act by ref, confirm after every step, and never get past a lock, a sign-in or a verification code yourself.
 
 ## Start
 
-- Tools deferred? Load them in one call: ToolSearch `{"query": "+borges-android", "max_results": 25}`. If none come back, the server is not connected in this session: tell the user (reconnect the MCP servers or restart Claude Code). From a shell, `node <install folder>\app\server\server.mjs call <tool> key=value ...` runs the same tools.
+- Tools deferred? Load them in one call: ToolSearch `{"query": "+phone-pilot", "max_results": 25}`. If none come back, the server is not connected in this session: tell the user (reconnect the MCP servers or restart Claude Code). From a shell, `node <install folder>\app\server\server.mjs call <tool> key=value ...` runs the same tools.
 - Call `status` first. It shows the phone in use and how it is connected, model, Android version, screen on or locked, the app in front, battery, and the other configured phones.
 - The server's instructions list the configured phones: name, what each one is for, and which one is the default. A tool without `device` acts on the default phone. Use another phone only when the user asks for it or its description says so. When the default phone is missing, report its error instead of moving to another phone.
 - When the server opens a window with the phone's screen on the PC, leave it open. Never close a window the user opened.
@@ -60,4 +60,4 @@ Each network's terms may limit automated posting. The account is the user's; pos
 
 ## Configuration
 
-Everything lives in `config.json` in the install folder (`BORGES_ANDROID_HOME`, by default `%USERPROFILE%\.borges-android`): phones, the album, mirror windows, the agent's arrow and the posting rules. The server rereads it when it changes. The user changes phones with `install.cmd -AddPhone` and posting with `install.cmd -Posting`. Do not edit it unless the user asks.
+Everything lives in `config.json` in the install folder (`PHONE_PILOT_HOME`, by default `%USERPROFILE%\.phone-pilot`): phones, the album, mirror windows, the agent's arrow and the posting rules. The server rereads it when it changes. The user changes phones with `install.cmd -AddPhone` and posting with `install.cmd -Posting`. Do not edit it unless the user asks.

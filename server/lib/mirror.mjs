@@ -2,7 +2,7 @@
 // screen, the server looks for a scrcpy.exe already showing that phone (one the user opened counts) and starts one
 // when there is none. scrcpy exits when its connection drops (cable out), so the check runs before every such
 // tool; a recorded pid that is still alive skips the slower process listing.
-// mirror.enabled in config.json, or BORGES_ANDROID_MIRROR (which wins), turns this off.
+// mirror.enabled in config.json, or PHONE_PILOT_MIRROR (which wins), turns this off.
 import { spawn } from 'node:child_process';
 import { closeSync, openSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, win32 } from 'node:path';
@@ -22,7 +22,7 @@ const LIST = "$ProgressPreference = 'SilentlyContinue'; Get-CimInstance Win32_Pr
 const PLACE = (pid) => `$ProgressPreference = 'SilentlyContinue'
 Add-Type -TypeDefinition @'
 using System; using System.Runtime.InteropServices;
-public static class BorgesScrcpyWindow {
+public static class PhonePilotScrcpyWindow {
   delegate bool EnumProc(IntPtr h, IntPtr p);
   [StructLayout(LayoutKind.Sequential)] struct RECT { public int L, T, R, B; }
   [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
@@ -49,12 +49,12 @@ public static class BorgesScrcpyWindow {
   }
 }
 '@
-[BorgesScrcpyWindow]::Place(${Number(pid)})`;
+[PhonePilotScrcpyWindow]::Place(${Number(pid)})`;
 
-// Windows only. BORGES_ANDROID_MIRROR says on or off when set; otherwise mirror.enabled in config.json.
+// Windows only. PHONE_PILOT_MIRROR says on or off when set; otherwise mirror.enabled in config.json.
 export function mirrorEnabled(env = process.env, config = null, platform = process.platform) {
   if (platform !== 'win32') return false;
-  const v = String(env.BORGES_ANDROID_MIRROR ?? '').trim();
+  const v = String(env.PHONE_PILOT_MIRROR ?? '').trim();
   if (OFF.test(v)) return false;
   if (ON.test(v)) return true;
   return config?.mirror?.enabled !== false;

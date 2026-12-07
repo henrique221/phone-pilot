@@ -8,7 +8,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { COPY_PREFIX, copyThroughPc, pullInto, sweepCopies } from '../lib/transfer.mjs';
 
 const windows = { skip: process.platform !== 'win32' };
-const scratch = () => mkdtempSync(join(tmpdir(), 'borges-android-teste-'));
+const scratch = () => mkdtempSync(join(tmpdir(), 'phone-pilot-teste-'));
 const clean = (dir) => rmSync(dir, { recursive: true, force: true, maxRetries: 10 });
 const photo = (id, name) => ({ id, name, kind: 'image', size: 10, path: `/storage/emulated/0/DCIM/Camera/${name}` });
 const copies = (root) => readdirSync(root).filter((n) => n.startsWith(COPY_PREFIX));
@@ -160,7 +160,7 @@ test('sweepCopies deletes temp folders of copies a day old or more, and nothing 
     utimesSync(join(root, `${COPY_PREFIX}velha`), old, old);
     utimesSync(join(root, 'outra-coisa-velha'), old, old);
     sweepCopies(root, now);
-    assert.deepEqual(readdirSync(root).sort(), [`${COPY_PREFIX}nova`, 'outra-coisa-velha']);
+    assert.deepEqual(readdirSync(root).sort(), [`${COPY_PREFIX}nova`, 'outra-coisa-velha'].sort());
   } finally {
     clean(root);
   }

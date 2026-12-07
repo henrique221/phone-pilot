@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "adb": "C:\\Users\\voce\\.borges-android\\tools\\platform-tools\\adb.exe",
-  "scrcpy": "C:\\Users\\voce\\.borges-android\\tools\\scrcpy\\scrcpy.exe",
+  "adb": "C:\\Users\\voce\\.phone-pilot\\tools\\platform-tools\\adb.exe",
+  "scrcpy": "C:\\Users\\voce\\.phone-pilot\\tools\\scrcpy\\scrcpy.exe",
   "ffmpeg": "",
   "phones": [
     {

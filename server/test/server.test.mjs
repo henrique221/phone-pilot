@@ -14,7 +14,7 @@ const A = 'R5CT11111111';
 const B = 'XM0TEST00001';
 
 function fakeHome(config) {
-  const home = mkdtempSync(join(tmpdir(), 'borges-android-servidor-'));
+  const home = mkdtempSync(join(tmpdir(), 'phone-pilot-servidor-'));
   if (config) writeFileSync(join(home, 'config.json'), JSON.stringify(config));
   mkdirSync(join(home, 'recipes'));
   writeFileSync(join(home, 'recipes', 'linkedin.md'), '# Post on {{network}}\nPhone: {{phone}}\nLast: {{final_step}}\n');
@@ -26,15 +26,15 @@ const missing = (home, exe) => join(home, 'sem-programas', exe);
 
 function envFor(home) {
   const env = { ...process.env };
-  for (const key of Object.keys(env)) if (/^BORGES_/i.test(key)) delete env[key];
+  for (const key of Object.keys(env)) if (/^PHONE_PILOT_/i.test(key)) delete env[key];
   return {
     ...env,
-    BORGES_ANDROID_HOME: home,
-    BORGES_ADB: missing(home, 'adb.exe'),
-    BORGES_SCRCPY: missing(home, 'scrcpy.exe'),
-    BORGES_FFMPEG: missing(home, 'ffmpeg.exe'),
-    BORGES_ANDROID_MIRROR: 'off',
-    BORGES_ANDROID_POINTER: 'off',
+    PHONE_PILOT_HOME: home,
+    PHONE_PILOT_ADB: missing(home, 'adb.exe'),
+    PHONE_PILOT_SCRCPY: missing(home, 'scrcpy.exe'),
+    PHONE_PILOT_FFMPEG: missing(home, 'ffmpeg.exe'),
+    PHONE_PILOT_MIRROR: 'off',
+    PHONE_PILOT_POINTER: 'off',
   };
 }
 
@@ -99,7 +99,7 @@ test('MCP: the instructions and the tools follow config.json, and a change tells
   const server = mcp(home);
   try {
     const init = await server.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'teste', version: '0' } });
-    assert.deepEqual(init.serverInfo, { name: 'borges-android', version: VERSION });
+    assert.deepEqual(init.serverInfo, { name: 'phone-pilot', version: VERSION });
     assert.deepEqual(init.capabilities, { tools: { listChanged: true } });
     assert.match(init.instructions, /Phones in config\.json: "Galaxy A55" \(device="R5CT11111111"\), the default/);
     assert.ok(!/purple arrow|scrcpy/.test(init.instructions), 'the arrow and the window are off');

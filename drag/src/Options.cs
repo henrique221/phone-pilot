@@ -2,13 +2,13 @@
 using System.Collections.Generic;
 using System.IO;
 
-namespace BorgesAndroid.Drag {
+namespace PhonePilot.Drag {
     // drag.exe [--home <dir>] [--serial <adb id>] [--folder <phone folder>]
-    // --home is the borges-android folder (default: BORGES_ANDROID_HOME, else %USERPROFILE%\.borges-android).
+    // --home is the phone-pilot folder (default: PHONE_PILOT_HOME, else %USERPROFILE%\.phone-pilot).
     // --serial and --folder make a test copy: only that phone's windows, and that folder instead of scrcpy's push
     // folder. --pasta is the old name of --folder.
     public sealed class Options {
-        const string BaseName = @"Local\BorgesAndroid.Drag";
+        const string BaseName = @"Local\PhonePilot.Drag";
 
         public string Home;
         public string Folder;

@@ -6,7 +6,7 @@ using System.IO;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace BorgesAndroid.Drag {
+namespace PhonePilot.Drag {
     public sealed class AdbException : Exception {
         public AdbException(string message) : base(message) { }
     }

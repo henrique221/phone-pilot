@@ -19,7 +19,7 @@ const CONFIG = config();
 
 let home;
 before(() => {
-  home = mkdtempSync(join(tmpdir(), 'borges-android-guias-'));
+  home = mkdtempSync(join(tmpdir(), 'phone-pilot-guias-'));
   mkdirSync(join(home, 'recipes'));
   writeFileSync(join(home, 'recipes', 'linkedin.md'), [
     '<!-- Nota para quem edita o guia. -->',

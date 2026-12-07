@@ -49,8 +49,8 @@ function Assert-Node {
         Write-Ok "Node $($node.Version) em $($node.Path)"
         return $node
     }
-    if ($node) { Write-Attention "O Node $($node.Version) é antigo. O borges-android precisa do Node $($script:MinNodeMajor) ou mais novo." }
-    else { Write-Attention "O Node não foi encontrado. O borges-android precisa do Node $($script:MinNodeMajor) ou mais novo." }
+    if ($node) { Write-Attention "O Node $($node.Version) é antigo. O phone-pilot precisa do Node $($script:MinNodeMajor) ou mais novo." }
+    else { Write-Attention "O Node não foi encontrado. O phone-pilot precisa do Node $($script:MinNodeMajor) ou mais novo." }
     $winget = Get-Command winget -ErrorAction SilentlyContinue
     if ($winget -and -not $script:Unattended -and (Read-YesNo 'Instalar o Node LTS agora pelo winget?' $true)) {
         & $winget.Source install --id OpenJS.NodeJS.LTS -e --source winget
@@ -85,7 +85,7 @@ function Find-CachedZip([string]$Cache, [hashtable]$Package) {
 function Save-Download([string]$Url, [string]$Destination) {
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     $client = New-Object System.Net.WebClient
-    $client.Headers.Add('User-Agent', 'borges-android-installer')
+    $client.Headers.Add('User-Agent', 'phone-pilot-installer')
     try { $client.DownloadFile($Url, $Destination) } finally { $client.Dispose() }
 }
 
@@ -157,7 +157,7 @@ function Install-AndroidTool([hashtable]$Package, [string]$ToolsDir, [string]$Ca
         Write-Info "Vou baixar $($Package.Name) $($Package.Version) ($mb MB) de $(([Uri]$Package.Url).Host)."
         Write-Info "Termos: $($Package.Terms)"
         if (-not (Read-YesNo 'Baixar agora?' $true)) { throw "Sem o $($Package.Name) não dá para continuar. Rode de novo com -Cache <pasta com o zip> ou -Adb / -Scrcpy <caminho do programa>." }
-        $downloaded = Join-Path ([System.IO.Path]::GetTempPath()) ("borges-android-" + [Guid]::NewGuid().ToString('N').Substring(0, 8) + '.zip')
+        $downloaded = Join-Path ([System.IO.Path]::GetTempPath()) ("phone-pilot-" + [Guid]::NewGuid().ToString('N').Substring(0, 8) + '.zip')
         Save-Download $Package.Url $downloaded
         if (-not (Test-PackageFile $downloaded $Package)) {
             Remove-Item -LiteralPath $downloaded -Force -ErrorAction SilentlyContinue

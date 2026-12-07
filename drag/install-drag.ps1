@@ -1,9 +1,9 @@
 ﻿# Installs, updates or removes drag.exe, which dates now the photos and videos dropped on a phone's scrcpy window so
-# they show first in the gallery. It runs from <home>\app\drag\bin, started by the scheduled task "borges-android
+# they show first in the gallery. It runs from <home>\app\drag\bin, started by the scheduled task "phone-pilot
 # arrastar" 15 s after sign-in.
 #   install-drag.ps1 [-HomeDir <dir>] [-Exe <drag.exe>] [-NoStart]   install or update, and start it now
 #   install-drag.ps1 [-HomeDir <dir>] -Remove                         close it and remove the task (files stay)
-# -HomeDir: the borges-android folder (default: BORGES_ANDROID_HOME, else %USERPROFILE%\.borges-android).
+# -HomeDir: the phone-pilot folder (default: PHONE_PILOT_HOME, else %USERPROFILE%\.phone-pilot).
 # -Exe: a drag.exe already built, used instead of building one from src\ (built only when missing or older than the
 # code). -NoStart: do not start it now; the task starts it at the next sign-in.
 param(
@@ -13,12 +13,12 @@ param(
     [switch]$Remove
 )
 $ErrorActionPreference = 'Stop'
-$TaskName = 'borges-android arrastar'
-$ExitEvent = 'Local\BorgesAndroid.Drag.Exit'
+$TaskName = 'phone-pilot arrastar'
+$ExitEvent = 'Local\PhonePilot.Drag.Exit'
 
 if (-not $HomeDir) {
-    $HomeDir = "$env:BORGES_ANDROID_HOME".Trim()
-    if (-not $HomeDir) { $HomeDir = Join-Path $env:USERPROFILE '.borges-android' }
+    $HomeDir = "$env:PHONE_PILOT_HOME".Trim()
+    if (-not $HomeDir) { $HomeDir = Join-Path $env:USERPROFILE '.phone-pilot' }
 }
 $HomeDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($HomeDir)
 $BinDir = Join-Path $HomeDir 'app\drag\bin'
@@ -79,7 +79,7 @@ if ($Remove) {
 }
 
 # The new exe is ready before the running copy closes, so a failed build leaves that copy running.
-$staging = Join-Path ([IO.Path]::GetTempPath()) ('borges-android-drag-' + [guid]::NewGuid().ToString('N'))
+$staging = Join-Path ([IO.Path]::GetTempPath()) ('phone-pilot-drag-' + [guid]::NewGuid().ToString('N'))
 try {
     $new = $null
     if ($Exe) {
@@ -107,7 +107,7 @@ $trigger.Delay = 'PT15S'
 $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -Priority 5
 $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
 Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force `
-    -Description 'borges-android: põe a data de agora nas fotos e vídeos soltos na janela de um celular (scrcpy), para eles aparecerem primeiro na galeria.' | Out-Null
+    -Description 'phone-pilot: põe a data de agora nas fotos e vídeos soltos na janela de um celular (scrcpy), para eles aparecerem primeiro na galeria.' | Out-Null
 if ($NoStart) {
     'Pronto: o drag.exe abre sozinho quando você entrar no Windows.'
 } else {

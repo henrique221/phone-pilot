@@ -3,7 +3,7 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'phones.ps1')
 $script:failed = 0
-$Scratch = Join-Path ([IO.Path]::GetTempPath()) ('borges-android-tray-tests-' + [guid]::NewGuid().ToString('N'))
+$Scratch = Join-Path ([IO.Path]::GetTempPath()) ('phone-pilot-tray-tests-' + [guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($Scratch)
 
 function Assert-Same($Actual, $Expected, [string]$Name) {
@@ -56,7 +56,7 @@ try {
 
     $text = @'
 {
-  "adb": "C:\\Users\\voce\\.borges-android\\tools\\platform-tools\\adb.exe",
+  "adb": "C:\\Users\\voce\\.phone-pilot\\tools\\platform-tools\\adb.exe",
   "phones": [
     { "serial": "R5CT11111111", "name": "Galaxy A54", "model": "SM-A546E", "default": true },
     { "serial": "XM0TEST00001", "name": "  ", "model": "2201117TG" },
@@ -71,7 +71,7 @@ try {
     Assert-Same $cfg.Error '' 'config: arquivo com BOM é lido sem erro'
     Assert-Same @($cfg.Known.Keys) @('R5CT11111111', 'XM0TEST00001', 'R5CT22222222') 'config: celulares na ordem do arquivo, sem repetido e sem serial'
     Assert-Same @($cfg.Known.Values | ForEach-Object { $_.Name }) @('Galaxy A54', '2201117TG', 'R5CT22222222') 'config: o nome, senão o modelo, senão o serial'
-    Assert-Same $cfg.Adb 'C:\Users\voce\.borges-android\tools\platform-tools\adb.exe' 'config: caminho do adb'
+    Assert-Same $cfg.Adb 'C:\Users\voce\.phone-pilot\tools\platform-tools\adb.exe' 'config: caminho do adb'
     $one = Read-TrayConfig (New-TestFile 'um\config.json' '{ "phones": [ { "serial": "XM0TEST00001", "name": "Xiaomi de testes" } ] }')
     Assert-Same @(@($one.Known.Keys), $one.Known['XM0TEST00001'].Name) @(@('XM0TEST00001'), 'Xiaomi de testes') 'config: lista com um celular só'
     $notList = Read-TrayConfig (New-TestFile 'objeto\config.json' '{ "phones": { "serial": "R5CT11111111" }, "adb": 7 }')
@@ -82,18 +82,18 @@ try {
     # --- The installation folder, adb, node and the server
 
     Assert-Same (Get-TrayHome 'C:\Users\voce\minha pasta\' 'C:\Users\voce\outra' 'C:\Users\voce') 'C:\Users\voce\minha pasta' 'pasta: -HomeDir primeiro, sem a barra do fim'
-    Assert-Same (Get-TrayHome '' ' C:\Users\voce\.ba ' 'C:\Users\voce') 'C:\Users\voce\.ba' 'pasta: depois BORGES_ANDROID_HOME'
-    Assert-Same (Get-TrayHome '' '' 'C:\Users\voce') 'C:\Users\voce\.borges-android' 'pasta: senão %USERPROFILE%\.borges-android'
-    Assert-Same (Get-TrayConfigPath 'C:\Users\voce\.borges-android' '') 'C:\Users\voce\.borges-android\config.json' 'config: <pasta>\config.json'
-    Assert-Same (Get-TrayConfigPath 'C:\Users\voce\.borges-android' 'C:\Users\voce\outro.json') 'C:\Users\voce\outro.json' 'config: BORGES_ANDROID_CONFIG vence, como no servidor'
+    Assert-Same (Get-TrayHome '' ' C:\Users\voce\.ba ' 'C:\Users\voce') 'C:\Users\voce\.ba' 'pasta: depois PHONE_PILOT_HOME'
+    Assert-Same (Get-TrayHome '' '' 'C:\Users\voce') 'C:\Users\voce\.phone-pilot' 'pasta: senão %USERPROFILE%\.phone-pilot'
+    Assert-Same (Get-TrayConfigPath 'C:\Users\voce\.phone-pilot' '') 'C:\Users\voce\.phone-pilot\config.json' 'config: <pasta>\config.json'
+    Assert-Same (Get-TrayConfigPath 'C:\Users\voce\.phone-pilot' 'C:\Users\voce\outro.json') 'C:\Users\voce\outro.json' 'config: PHONE_PILOT_CONFIG vence, como no servidor'
 
     $adbHome = Join-Path $Scratch 'casa'
     $bundled = New-TestFile 'casa\tools\platform-tools\adb.exe' ''
     $configured = New-TestFile 'outro\adb.exe' ''
-    Assert-Same (Resolve-TrayAdb $adbHome $configured 'C:\Ferramentas\adb.exe') 'C:\Ferramentas\adb.exe' 'adb: BORGES_ADB primeiro, mesmo sem conferir o arquivo'
+    Assert-Same (Resolve-TrayAdb $adbHome $configured 'C:\Ferramentas\adb.exe') 'C:\Ferramentas\adb.exe' 'adb: PHONE_PILOT_ADB primeiro, mesmo sem conferir o arquivo'
     Assert-Same (Resolve-TrayAdb $adbHome $configured '') $configured 'adb: depois o do config.json, se o arquivo existe'
     Assert-Same (Resolve-TrayAdb $adbHome (Join-Path $Scratch 'sumiu\adb.exe') '') $bundled 'adb: o do config.json que não existe passa a vez para o de tools\'
-    Assert-Same (Resolve-TrayAdb $adbHome '' '  ') $bundled 'adb: sem config e BORGES_ADB em branco, o de tools\'
+    Assert-Same (Resolve-TrayAdb $adbHome '' '  ') $bundled 'adb: sem config e PHONE_PILOT_ADB em branco, o de tools\'
     Assert-Same (Resolve-TrayAdb (Join-Path $Scratch 'vazia') '' '') 'adb' 'adb: sem nada disso, o do PATH'
 
     $fakeNode = New-TestFile 'node\node.exe' ''
@@ -103,23 +103,23 @@ try {
 
     # --- Names in Windows (docs/arquitetura.md), the task's command line and this tray's processes
 
-    Assert-Same @($BorgesTray.TaskName, $BorgesTray.ShortcutName, $BorgesTray.Mutex, $BorgesTray.ExitEvent) @('borges-android bandeja', 'Celulares (borges-android).lnk', 'Local\BorgesAndroid.Tray', 'Local\BorgesAndroid.Tray.Exit') 'nomes no Windows: os de docs\arquitetura.md'
+    Assert-Same @($PhonePilotTray.TaskName, $PhonePilotTray.ShortcutName, $PhonePilotTray.Mutex, $PhonePilotTray.ExitEvent) @('phone-pilot bandeja', 'Celulares (phone-pilot).lnk', 'Local\PhonePilot.Tray', 'Local\PhonePilot.Tray.Exit') 'nomes no Windows: os de docs\arquitetura.md'
     $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-    $cmd = Get-TrayCommand 'C:\Users\voce\.borges-android\app\tray\tray.ps1' 'C:\Users\voce\.borges-android' ''
+    $cmd = Get-TrayCommand 'C:\Users\voce\.phone-pilot\app\tray\tray.ps1' 'C:\Users\voce\.phone-pilot' ''
     Assert-Same $cmd.Program (Join-Path $env:SystemRoot 'System32\conhost.exe') 'tarefa: roda pelo conhost'
-    Assert-Same $cmd.Arguments ('--headless "{0}" -NoProfile -ExecutionPolicy Bypass -STA -File "C:\Users\voce\.borges-android\app\tray\tray.ps1" -HomeDir "C:\Users\voce\.borges-android"' -f $ps) 'tarefa: a linha de comando'
-    Assert-Same $cmd.WorkingDirectory 'C:\Users\voce\.borges-android\app\tray' 'tarefa: começa na pasta do ícone'
-    $cmd = Get-TrayCommand 'C:\Users\Ana Maria\.borges-android\app\tray\tray.ps1' 'E:\' 'C:\Program Files\nodejs\node.exe'
-    Assert-Same $cmd.Arguments ('--headless "{0}" -NoProfile -ExecutionPolicy Bypass -STA -File "C:\Users\Ana Maria\.borges-android\app\tray\tray.ps1" -HomeDir "E:\\" -Node "C:\Program Files\nodejs\node.exe"' -f $ps) 'tarefa: espaços, -Node e a barra do fim dobrada'
+    Assert-Same $cmd.Arguments ('--headless "{0}" -NoProfile -ExecutionPolicy Bypass -STA -File "C:\Users\voce\.phone-pilot\app\tray\tray.ps1" -HomeDir "C:\Users\voce\.phone-pilot"' -f $ps) 'tarefa: a linha de comando'
+    Assert-Same $cmd.WorkingDirectory 'C:\Users\voce\.phone-pilot\app\tray' 'tarefa: começa na pasta do ícone'
+    $cmd = Get-TrayCommand 'C:\Users\Ana Maria\.phone-pilot\app\tray\tray.ps1' 'E:\' 'C:\Program Files\nodejs\node.exe'
+    Assert-Same $cmd.Arguments ('--headless "{0}" -NoProfile -ExecutionPolicy Bypass -STA -File "C:\Users\Ana Maria\.phone-pilot\app\tray\tray.ps1" -HomeDir "E:\\" -Node "C:\Program Files\nodejs\node.exe"' -f $ps) 'tarefa: espaços, -Node e a barra do fim dobrada'
 
-    $installed = 'C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File "C:\Users\voce\.borges-android\app\tray\tray.ps1" -HomeDir "C:\Users\voce\.borges-android"'
+    $installed = 'C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File "C:\Users\voce\.phone-pilot\app\tray\tray.ps1" -HomeDir "C:\Users\voce\.phone-pilot"'
     Assert-Same (Test-TrayCommandLine $installed) $true 'processo: o ícone instalado'
-    Assert-Same (Test-TrayCommandLine '"powershell.exe" -STA -file C:\src\borges-android\tray\tray.ps1') $true 'processo: o ícone do repositório, sem aspas'
+    Assert-Same (Test-TrayCommandLine '"powershell.exe" -STA -file C:\src\phone-pilot\tray\tray.ps1') $true 'processo: o ícone do repositório, sem aspas'
     Assert-Same (Test-TrayCommandLine 'powershell.exe -NoProfile -STA -File "C:\Users\voce\scripts\outro-icone\bandeja.ps1"') $false 'processo: outro ícone de bandeja fica de fora'
     Assert-Same (Test-TrayCommandLine 'powershell.exe -STA -File "C:\Users\voce\scripts\tray\tray.ps1.bak"') $false 'processo: outro arquivo com nome parecido fica de fora'
-    Assert-Same (Test-TrayCommandLine 'powershell.exe -File C:\src\copia.ps1 C:\Users\voce\.borges-android\app\tray\tray.ps1') $false 'processo: script que só recebe o caminho do ícone fica de fora'
-    Assert-Same (Test-TrayCommandLine 'powershell.exe -NoProfile -File "C:\Users\voce\.borges-android\app\tray\install-tray.ps1" -Remove') $false 'processo: o instalador não é o ícone'
-    Assert-Same (Test-TrayCommandLine 'powershell.exe -Command "Get-Content C:\src\borges-android\tray\tray.ps1"') $false 'processo: -Command que só lê o arquivo fica de fora'
+    Assert-Same (Test-TrayCommandLine 'powershell.exe -File C:\src\copia.ps1 C:\Users\voce\.phone-pilot\app\tray\tray.ps1') $false 'processo: script que só recebe o caminho do ícone fica de fora'
+    Assert-Same (Test-TrayCommandLine 'powershell.exe -NoProfile -File "C:\Users\voce\.phone-pilot\app\tray\install-tray.ps1" -Remove') $false 'processo: o instalador não é o ícone'
+    Assert-Same (Test-TrayCommandLine 'powershell.exe -Command "Get-Content C:\src\phone-pilot\tray\tray.ps1"') $false 'processo: -Command que só lê o arquivo fica de fora'
     Assert-Same (Test-TrayCommandLine '') $false 'processo: sem linha de comando'
 
     # --- adb
@@ -174,7 +174,7 @@ try {
 
     # --- scrcpy windows
 
-    $galaxyLine = '"C:\Users\voce\.borges-android\tools\scrcpy\scrcpy.exe" --serial=192.0.2.9:42155 --port=27183:27192 --window-title="Galaxy A54" --no-audio --window-x=2929'
+    $galaxyLine = '"C:\Users\voce\.phone-pilot\tools\scrcpy\scrcpy.exe" --serial=192.0.2.9:42155 --port=27183:27192 --window-title="Galaxy A54" --no-audio --window-x=2929'
     $t = Get-ScrcpyTargets $galaxyLine
     Assert-Same @($t.Ids) @('192.0.2.9:42155') 'linha do scrcpy: --serial='
     Assert-Same $t.Title 'Galaxy A54' 'linha do scrcpy: título entre aspas'
@@ -189,7 +189,7 @@ try {
     Assert-Same (Resolve-WindowSerial 'scrcpy.exe --serial=192.0.2.50:5555 --window-title="Galaxy A54"' @{} $known) 'R5CT11111111' 'serial da janela: ip desconhecido, pelo nome do config.json no título'
     Assert-Same (Resolve-WindowSerial 'scrcpy.exe --serial=192.0.2.50:5555 --window-title="Galaxy A54"' @{} ([ordered]@{})) $null 'serial da janela: sem config.json, o título não basta'
     Assert-Same (Resolve-WindowSerial 'scrcpy.exe --serial=192.0.2.50:5555' @{} $known) $null 'serial da janela: sem como saber'
-    $recording = 'C:\Users\voce\.borges-android\tools\scrcpy\scrcpy.exe --serial=192.0.2.9:42155 --no-window --no-audio --no-control --record=C:/Users/voce/Videos/demo.mp4 --time-limit=48'
+    $recording = 'C:\Users\voce\.phone-pilot\tools\scrcpy\scrcpy.exe --serial=192.0.2.9:42155 --no-window --no-audio --no-control --record=C:/Users/voce/Videos/demo.mp4 --time-limit=48'
     Assert-Same (Test-NoScreenScrcpy $recording) $true 'sem tela: gravação com --no-window'
     Assert-Same (Test-NoScreenScrcpy 'scrcpy.exe --serial=R5CT11111111 --otg') $true 'sem tela: --otg'
     Assert-Same (Test-NoScreenScrcpy 'scrcpy.exe --serial=R5CT11111111 --no-video-playback') $true 'sem tela: só o áudio'
@@ -200,7 +200,7 @@ try {
 
     # --- node server.mjs mirror
 
-    $m = ConvertFrom-MirrorOutput "[borges-android] scrcpy: abri a janela`n{""status"":""abriu"",""pid"":4242,""title"":""Galaxy A54"",""serial"":""R5CT11111111"",""id"":""192.0.2.9:42155""}`n"
+    $m = ConvertFrom-MirrorOutput "[phone-pilot] scrcpy: abri a janela`n{""status"":""abriu"",""pid"":4242,""title"":""Galaxy A54"",""serial"":""R5CT11111111"",""id"":""192.0.2.9:42155""}`n"
     Assert-Same @($m.status, $m.pid) @('abriu', 4242) 'mirror: lê a linha JSON'
     Assert-Same (ConvertFrom-MirrorOutput 'node:internal/modules/cjs/loader:1228 throw err;') $null 'mirror: saída sem JSON'
     $err = [pscustomobject]@{ status = 'erro'; error = '[sem-celular] Nenhum celular "Xiaomi" no adb. Conectados: Galaxy A54 SM-A546E (R5CT11111111) [device]. Confira o cabo USB e, no celular, Opções do desenvolvedor > Depuração USB (ou Depuração sem fio, na mesma rede do PC). Avise o usuário em vez de tentar outra ferramenta.' }
@@ -290,7 +290,7 @@ try {
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 Add-Type -Path '{0}'
-$names = @([BorgesAndroid.Tray.Win].GetMethods() | ForEach-Object {{ $_.Name }})
+$names = @([PhonePilot.Tray.Win].GetMethods() | ForEach-Object {{ $_.Name }})
 $wanted = 'MainWindow', 'ClientArea', 'Bring', 'SetProcessDPIAware', 'AllowSetForegroundWindow'
 $missing = @($wanted | Where-Object {{ $names -notcontains $_ }})
 if ($missing.Count) {{ "faltam: $missing"; exit 3 }}

@@ -1,9 +1,9 @@
-﻿// Win32 calls for the borges-android tray icon: a process's window, its client area in physical pixels, and
+﻿// Win32 calls for the phone-pilot tray icon: a process's window, its client area in physical pixels, and
 // bringing it to the front.
 using System;
 using System.Runtime.InteropServices;
 
-namespace BorgesAndroid.Tray {
+namespace PhonePilot.Tray {
     public static class Win {
         delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
         [DllImport("user32.dll")] static extern bool EnumWindows(EnumWindowsProc callback, IntPtr lParam);

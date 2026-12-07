@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Management;
 using System.Threading.Tasks;
 
-namespace BorgesAndroid.Drag {
+namespace PhonePilot.Drag {
     // The phone side DropDates needs; Phone is the real one.
     public interface IDropPhone {
         string DirStamp(IEnumerable<string> dirs);

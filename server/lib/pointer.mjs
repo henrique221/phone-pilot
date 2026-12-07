@@ -1,15 +1,15 @@
 // The agent's arrow on the phone: a purple arrow with a short word beside it ("tocando", "digitando",
 // "pensando"...), so the user sees on the phone and in scrcpy where each touch lands and what the agent is doing.
-// cursor/borges-cursor.jar draws it. The server copies it to /data/local/tmp and runs it as the shell user, the
+// cursor/phone-pilot-cursor.jar draws it. The server copies it to /data/local/tmp and runs it as the shell user, the
 // way scrcpy runs its server (app_process, no app to install). It draws layers above every app: touches go through
 // them, the accessibility tree does not see them, and they go away with the process. Screenshots taken for the
-// agent hide the arrow first (settle). Commands are JSON lines on the process's stdin (cursor/src/borges/Cursor.java).
+// agent hide the arrow first (settle). Commands are JSON lines on the process's stdin (cursor/src/phonepilot/Cursor.java).
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const LOCAL_JAR = join(dirname(fileURLToPath(import.meta.url)), '..', 'cursor', 'borges-cursor.jar');
+export const LOCAL_JAR = join(dirname(fileURLToPath(import.meta.url)), '..', 'cursor', 'phone-pilot-cursor.jar');
 export const THINKING = 'pensando';
 export const HOLD_MS = 400; // a shell call keeps the arrow this long after its last touch, so the ring shows
 const READY_MS = 6000;
@@ -38,30 +38,30 @@ export function cueWord(tool, args = {}) {
   return CUES[tool] || null;
 }
 
-// BORGES_ANDROID_POINTER says on or off when set. Otherwise pointer.enabled in config.json turns it off, and a
-// caller that names itself in BORGES_ANDROID_OWNER is a scheduled job (the poster): nobody watches it and its
-// steps must not get slower, so it gets the arrow only with BORGES_ANDROID_POINTER=on.
+// PHONE_PILOT_POINTER says on or off when set. Otherwise pointer.enabled in config.json turns it off, and a
+// caller that names itself in PHONE_PILOT_OWNER is a scheduled job (the poster): nobody watches it and its
+// steps must not get slower, so it gets the arrow only with PHONE_PILOT_POINTER=on.
 export function pointerEnabled(env = process.env, config = null) {
-  const v = String(env.BORGES_ANDROID_POINTER ?? '').trim();
+  const v = String(env.PHONE_PILOT_POINTER ?? '').trim();
   if (ON.test(v)) return true;
   if (OFF.test(v)) return false;
   if (config?.pointer?.enabled === false) return false;
-  return !String(env.BORGES_ANDROID_OWNER ?? '').trim();
+  return !String(env.PHONE_PILOT_OWNER ?? '').trim();
 }
 
 // The jar's name on the phone carries its hash, so a rebuilt jar is copied again and an old one never runs.
 export function remoteJar(bytes = readFileSync(LOCAL_JAR)) {
-  return `/data/local/tmp/borges-cursor-${createHash('sha1').update(bytes).digest('hex').slice(0, 10)}.jar`;
+  return `/data/local/tmp/phone-pilot-cursor-${createHash('sha1').update(bytes).digest('hex').slice(0, 10)}.jar`;
 }
 
 // One shell line: prints "missing" and stops when the jar is not on the phone yet.
 export function startCommand(remote) {
-  return `[ -f ${remote} ] || { echo missing; exit 3; }; CLASSPATH=${remote} exec app_process / borges.Cursor`;
+  return `[ -f ${remote} ] || { echo missing; exit 3; }; CLASSPATH=${remote} exec app_process / phonepilot.Cursor`;
 }
 
 // Removes the jars of older builds.
 export function cleanupCommand(remote) {
-  return `ls /data/local/tmp/borges-cursor*.jar 2>/dev/null | grep -v -x -F ${remote} | xargs rm -f`;
+  return `ls /data/local/tmp/phone-pilot-cursor*.jar 2>/dev/null | grep -v -x -F ${remote} | xargs rm -f`;
 }
 
 export class Pointer {
@@ -86,7 +86,7 @@ export class Pointer {
   }
 
   get state() {
-    if (!this.enabled) return 'desligada (pointer.enabled no config.json, BORGES_ANDROID_POINTER=off, ou tarefa agendada com BORGES_ANDROID_OWNER)';
+    if (!this.enabled) return 'desligada (pointer.enabled no config.json, PHONE_PILOT_POINTER=off, ou tarefa agendada com PHONE_PILOT_OWNER)';
     if (!this.usable) return `indisponível agora (${this.why})`;
     if (this.info?.anchor === 'a11y') return 'ligada, seta roxa com rótulo (camada de acessibilidade: aparece também no scrcpy)';
     if (this.info) return 'ligada, seta roxa com rótulo';

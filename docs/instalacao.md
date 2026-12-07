@@ -1,6 +1,6 @@
 # Instalação passo a passo
 
-O borges-android deixa um agente do Claude Code ver e usar o seu celular Android pelo PC. O agente tira print, lê o que está na tela, toca, digita, abre apps, passa fotos entre o celular e o PC e, se você quiser, posta nas redes sociais pelo app de cada rede.
+O phone-pilot deixa um agente do Claude Code ver e usar o seu celular Android pelo PC. O agente tira print, lê o que está na tela, toca, digita, abre apps, passa fotos entre o celular e o PC e, se você quiser, posta nas redes sociais pelo app de cada rede.
 
 Por enquanto funciona com celular Android e PC com Windows 10 ou 11. Foi testado num Samsung com Android 16 e num Xiaomi com Android 13.
 
@@ -30,8 +30,8 @@ O aviso do passo 5 é a trava que protege o celular: só um PC que você autoriz
 Baixe o repositório e abra a pasta. Pelo git:
 
 ```powershell
-git clone https://github.com/henrique221/borges-android.git
-cd borges-android
+git clone https://github.com/henrique221/phone-pilot.git
+cd phone-pilot
 .\install.cmd
 ```
 
@@ -45,13 +45,13 @@ O instalador explica cada passo antes de fazer. Em cada pergunta, a resposta ent
 
 ### 1. Node
 
-Confere se o Node 22 ou mais novo está instalado. O servidor do borges-android é um programa Node sem dependências: não tem `npm install`.
+Confere se o Node 22 ou mais novo está instalado. O servidor do phone-pilot é um programa Node sem dependências: não tem `npm install`.
 
 Se o Node faltar, o instalador oferece instalar a versão LTS pelo winget. O winget mostra a licença do Node e pergunta se você aceita. O instalador nunca aceita por você.
 
 ### 2. Arquivos
 
-Cria a pasta de instalação, `%USERPROFILE%\.borges-android`, e copia para `app\` o servidor, o ícone da bandeja, o ajudante de arrastar fotos, o robô de postagens e a skill. Cria o `config.json`, que guarda toda a configuração.
+Cria a pasta de instalação, `%USERPROFILE%\.phone-pilot`, e copia para `app\` o servidor, o ícone da bandeja, o ajudante de arrastar fotos, o robô de postagens e a skill. Cria o `config.json`, que guarda toda a configuração.
 
 A pasta não fica no `AppData` de propósito. Um programa aberto pelo app do Claude grava o `AppData` numa pasta virtual que os outros programas não veem, e o servidor e o ícone precisam ler os mesmos arquivos.
 
@@ -89,15 +89,15 @@ O celular vai para o `config.json` com o serial, o modelo, a versão do Android 
 
 ### 5. Claude Code
 
-Registra o servidor no Claude Code com o nome `borges-android`, para todos os projetos (escopo user). É o mesmo que rodar:
+Registra o servidor no Claude Code com o nome `phone-pilot`, para todos os projetos (escopo user). É o mesmo que rodar:
 
 ```powershell
-claude mcp add borges-android -s user -e BORGES_ANDROID_HOME=C:\Users\voce\.borges-android -- "C:\Program Files\nodejs\node.exe" C:\Users\voce\.borges-android\app\server\server.mjs
+claude mcp add phone-pilot -s user -e PHONE_PILOT_HOME=C:\Users\voce\.phone-pilot -- "C:\Program Files\nodejs\node.exe" C:\Users\voce\.phone-pilot\app\server\server.mjs
 ```
 
-Se já existe um servidor `borges-android` de outra instalação, o instalador mostra qual é e pergunta antes de trocar.
+Se já existe um servidor `phone-pilot` de outra instalação, o instalador mostra qual é e pergunta antes de trocar.
 
-Também copia a skill para `%USERPROFILE%\.claude\skills\borges-android`. A skill ensina o agente a usar o celular: ler a tela antes de tocar, conferir depois de cada passo, e nunca digitar senha, PIN ou código. Se já havia uma skill com esse nome que não veio deste instalador, ela é guardada numa cópia ao lado.
+Também copia a skill para `%USERPROFILE%\.claude\skills\phone-pilot`. A skill ensina o agente a usar o celular: ler a tela antes de tocar, conferir depois de cada passo, e nunca digitar senha, PIN ou código. Se já havia uma skill com esse nome que não veio deste instalador, ela é guardada numa cópia ao lado.
 
 ### 6. Ícone na bandeja e fotos arrastadas
 
@@ -144,8 +144,8 @@ O agente chama a ferramenta `status`, depois `screenshot`, e responde. A janela 
 Para ver só o servidor, sem o agente:
 
 ```powershell
-node $env:USERPROFILE\.borges-android\app\server\server.mjs doctor
-node $env:USERPROFILE\.borges-android\app\server\server.mjs call status
+node $env:USERPROFILE\.phone-pilot\app\server\server.mjs doctor
+node $env:USERPROFILE\.phone-pilot\app\server\server.mjs call status
 ```
 
 ## Depois da instalação
@@ -166,7 +166,7 @@ A desinstalação tira as tarefas, o registro no Claude Code, a skill, os progra
 
 | Opção | O que faz |
 |---|---|
-| `-InstallDir <pasta>` | Instala em outra pasta. O padrão é `%USERPROFILE%\.borges-android` |
+| `-InstallDir <pasta>` | Instala em outra pasta. O padrão é `%USERPROFILE%\.phone-pilot` |
 | `-Yes` | Não pergunta nada e usa as respostas padrão. Baixa o adb e o scrcpy sem perguntar, mas não instala o Node e não troca um servidor de outra instalação. O robô de postagens fica como estava: desligado, numa instalação nova |
 | `-PhoneSerial <serial>`, `-PhoneName <nome>` | Escolhe e dá nome ao celular sem perguntar |
 | `-Wifi` | Com `-Yes`, liga também pelo Wi-Fi |
@@ -181,7 +181,7 @@ A desinstalação tira as tarefas, o registro no Claude Code, a skill, os progra
 | `-ClaudeScope user`, `local` ou `project` | Onde registrar o servidor no Claude Code |
 | `-ClaudeProject <pasta>` | A pasta do projeto, para os escopos `local` e `project` |
 | `-SkillDir <pasta>` | Outra pasta para a skill |
-| `-Force` | Troca sem perguntar um servidor `borges-android` de outra instalação |
+| `-Force` | Troca sem perguntar um servidor `phone-pilot` de outra instalação |
 
 ## Problemas comuns
 
@@ -193,11 +193,11 @@ A desinstalação tira as tarefas, o registro no Claude Code, a skill, os progra
 | O agente para com `[bloqueado]` | A tela bloqueou com PIN. Só você desbloqueia. Ligue "Permanecer ativo" para a tela não apagar no cabo |
 | O celular cai e volta sozinho | Outro programa está usando um adb de outro protocolo, quase sempre antigo. Feche-o, ou rode o instalador com `-Adb` apontando para um adb que os dois aceitem |
 | O Wi-Fi parou depois de reiniciar o celular ou trocar de rede | Ligue de novo a Depuração sem fio. O Android desliga ela ao mudar de rede |
-| O Claude Code não mostra as ferramentas `borges-android` | Feche e abra o Claude Code. Rode `claude mcp list` para conferir o registro |
+| O Claude Code não mostra as ferramentas `phone-pilot` | Feche e abra o Claude Code. Rode `claude mcp list` para conferir o registro |
 | O agente diz que o zoom precisa do ffmpeg | Rode `winget install Gyan.FFmpeg.Essentials` e reabra o Claude Code. Ou rode o instalador com `-Ffmpeg` apontando para um ffmpeg que você já tem |
 | O ajudante de arrastar não instalou | Ele precisa do .NET Framework 4, que vem no Windows 10 e 11. O resto funciona sem ele |
 
-Os registros de cada parte ficam em `%USERPROFILE%\.borges-android\logs`.
+Os registros de cada parte ficam em `%USERPROFILE%\.phone-pilot\logs`.
 
 ## Segurança e privacidade
 
@@ -207,4 +207,4 @@ O que libera o celular é a chave do adb deste PC, em `%USERPROFILE%\.android\ad
 
 Para desfazer tudo no celular: em Opções do desenvolvedor, toque em "Revogar autorizações de depuração USB" e desligue a Depuração USB.
 
-Nada sai do seu PC por conta do borges-android, além do que o próprio Claude Code envia para o modelo: os prints e o texto da tela que o agente lê para fazer o que você pediu.
+Nada sai do seu PC por conta do phone-pilot, além do que o próprio Claude Code envia para o modelo: os prints e o texto da tela que o agente lê para fazer o que você pediu.

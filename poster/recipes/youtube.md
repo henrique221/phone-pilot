@@ -1,8 +1,8 @@
 <!--
-YouTube guide for borges-android (the post_guide tool and the scheduled poster): one video uploaded as a Short
+YouTube guide for phone-pilot (the post_guide tool and the scheduled poster): one video uploaded as a Short
 from the YouTube app.
 
-UNTESTED: written from the YouTube Android app's usual layout and the borges-android tools; it has never posted
+UNTESTED: written from the YouTube Android app's usual layout and the phone-pilot tools; it has never posted
 from a phone. YouTube has no share screen that takes text, so the upload goes through the app's create button,
 and the title is typed: printable ASCII only. The post's first line is the title (at most 100 characters); the
 other lines, if any, go in the description. The scheduled poster refuses posts that break these rules before it

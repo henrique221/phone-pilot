@@ -5,7 +5,7 @@ using System.Linq;
 using System.Management;
 using System.Threading;
 
-namespace BorgesAndroid.Drag {
+namespace PhonePilot.Drag {
     // Finds every scrcpy window (the tray's, an agent's, one opened by hand) and keeps a DropDates for each.
     sealed class Watcher {
         readonly Options options;

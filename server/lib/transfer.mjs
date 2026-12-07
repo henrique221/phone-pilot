@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { uniqueName, windowsSafe } from './media.mjs';
 
-export const COPY_PREFIX = 'borges-android-copia-';
+export const COPY_PREFIX = 'phone-pilot-copia-';
 const DAY_MS = 24 * 3600 * 1000;
 
 // Deletes a file or folder, retrying for about 3 s while something still holds it; false when it stays.

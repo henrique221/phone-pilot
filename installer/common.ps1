@@ -57,12 +57,12 @@ function New-Folder([string]$Path) {
     return $Path
 }
 
-# The installation folder: -InstallDir, then BORGES_ANDROID_HOME, then %USERPROFILE%\.borges-android.
+# The installation folder: -InstallDir, then PHONE_PILOT_HOME, then %USERPROFILE%\.phone-pilot.
 # Not AppData: a program the Claude desktop app starts writes AppData into a virtual folder.
 function Resolve-InstallDir([string]$Wanted) {
     if ($Wanted) { return [System.IO.Path]::GetFullPath($Wanted) }
-    if ($env:BORGES_ANDROID_HOME) { return [System.IO.Path]::GetFullPath($env:BORGES_ANDROID_HOME) }
-    return Join-Path $env:USERPROFILE '.borges-android'
+    if ($env:PHONE_PILOT_HOME) { return [System.IO.Path]::GetFullPath($env:PHONE_PILOT_HOME) }
+    return Join-Path $env:USERPROFILE '.phone-pilot'
 }
 
 # Runs a program and keeps stdout and stderr apart. ErrorActionPreference is Continue here because

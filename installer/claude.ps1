@@ -1,7 +1,7 @@
 ﻿# Claude Code: the MCP server registration and the skill. Dot-sourced after common.ps1.
 
-$script:McpName = 'borges-android'
-$script:SkillMarker = '.borges-android-installer'
+$script:McpName = 'phone-pilot'
+$script:SkillMarker = '.phone-pilot-installer'
 
 # claude.exe (native install) or claude.cmd (npm). Not the npm claude.ps1: calling a script drops the `--`
 # that ends the `-e` list of `claude mcp add`, and the server path would be read as an environment variable.
@@ -17,7 +17,7 @@ function Get-ClaudeExe {
 
 function Get-DefaultSkillDir {
     $base = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $env:USERPROFILE '.claude' }
-    return Join-Path $base 'skills\borges-android'
+    return Join-Path $base 'skills\phone-pilot'
 }
 
 # The folder claude runs in: the project for the project and local scopes. Never a \\server path,
@@ -41,7 +41,7 @@ function Get-McpEntry([string]$Scope, [string]$WorkDir) {
 
 function Get-McpAddCommand([string]$Scope) {
     $server = Join-Path $script:AppDir 'server\server.mjs'
-    return @('mcp', 'add', $script:McpName, '-s', $Scope, '-e', "BORGES_ANDROID_HOME=$($script:HomeDir)", '--', $script:Node, $server)
+    return @('mcp', 'add', $script:McpName, '-s', $Scope, '-e', "PHONE_PILOT_HOME=$($script:HomeDir)", '--', $script:Node, $server)
 }
 
 # Registers this installation's server. Another installation's entry under the same name is replaced only
@@ -61,7 +61,7 @@ function Register-ClaudeMcp([string]$Scope, [string]$ProjectDir, [bool]$Force) {
             Write-Attention "O Claude Code já tem um servidor chamado $($script:McpName) (escopo $Scope), de outra instalação:"
             Write-Info ("  " + $found.entry.command + ' ' + (@($found.entry.args) -join ' '))
             if (-not (Read-YesNo 'Trocar pelo desta instalação?' $false)) {
-                Write-Info 'Mantido o que estava. Este borges-android fica instalado, mas o Claude Code continua usando o outro.'
+                Write-Info 'Mantido o que estava. Este phone-pilot fica instalado, mas o Claude Code continua usando o outro.'
                 return $false
             }
         }
@@ -101,7 +101,7 @@ function Install-Skill([string]$Source, [string]$Target) {
     if (Test-Path -LiteralPath $Target) { Remove-Item -LiteralPath $Target -Recurse -Force }
     New-Folder $Target | Out-Null
     Copy-Item -Path (Join-Path $Source '*') -Destination $Target -Recurse -Force
-    Write-Utf8File $marker "Instalada pelo instalador do borges-android. Ele troca esta pasta a cada atualização.`n"
+    Write-Utf8File $marker "Instalada pelo instalador do phone-pilot. Ele troca esta pasta a cada atualização.`n"
     Write-Ok "Skill copiada para $Target"
 }
 

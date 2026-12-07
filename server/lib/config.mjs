@@ -1,4 +1,4 @@
-// Where borges-android lives on this PC and what its config.json says. Every component reads the same file:
+// Where phone-pilot lives on this PC and what its config.json says. Every component reads the same file:
 // the MCP server, the scheduled poster and (through ConvertFrom-Json) the tray icon. Reading only; the
 // installer writes it. A missing or broken file never stops the server: it runs on defaults and status says why.
 
@@ -32,8 +32,8 @@ export const DEFAULT_SCHEDULER = {
   timeoutSeconds: 720,
 };
 
-export const homeDir = (env = process.env) => env.BORGES_ANDROID_HOME || join(homedir(), '.borges-android');
-export const configPath = (env = process.env) => env.BORGES_ANDROID_CONFIG || join(homeDir(env), 'config.json');
+export const homeDir = (env = process.env) => env.PHONE_PILOT_HOME || join(homedir(), '.phone-pilot');
+export const configPath = (env = process.env) => env.PHONE_PILOT_CONFIG || join(homeDir(env), 'config.json');
 export const stateDir = (env = process.env) => join(homeDir(env), 'state');
 export const logsDir = (env = process.env) => join(homeDir(env), 'logs');
 export const postsDir = (env = process.env) => join(homeDir(env), 'posts');
@@ -173,9 +173,9 @@ export function findConfiguredPhone(config, want) {
 export function resolveTool(tool, config, env = process.env, exists = existsSync) {
   const home = homeDir(env);
   const table = {
-    adb: { envVar: 'BORGES_ADB', bundled: join(home, 'tools', 'platform-tools', 'adb.exe'), bare: 'adb' },
-    scrcpy: { envVar: 'BORGES_SCRCPY', bundled: join(home, 'tools', 'scrcpy', 'scrcpy.exe'), bare: 'scrcpy' },
-    ffmpeg: { envVar: 'BORGES_FFMPEG', bundled: join(env.LOCALAPPDATA || '', 'Microsoft', 'WinGet', 'Links', 'ffmpeg.exe'), bare: 'ffmpeg' },
+    adb: { envVar: 'PHONE_PILOT_ADB', bundled: join(home, 'tools', 'platform-tools', 'adb.exe'), bare: 'adb' },
+    scrcpy: { envVar: 'PHONE_PILOT_SCRCPY', bundled: join(home, 'tools', 'scrcpy', 'scrcpy.exe'), bare: 'scrcpy' },
+    ffmpeg: { envVar: 'PHONE_PILOT_FFMPEG', bundled: join(env.LOCALAPPDATA || '', 'Microsoft', 'WinGet', 'Links', 'ffmpeg.exe'), bare: 'ffmpeg' },
   }[tool];
   if (!table) throw new Error(`resolveTool: ${tool}?`);
   if (text(env[table.envVar])) return text(env[table.envVar]);

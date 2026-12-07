@@ -1,4 +1,4 @@
-package borges;
+package phonepilot;
 
 import android.content.res.Resources;
 import android.graphics.Canvas;
@@ -30,7 +30,7 @@ import java.util.ArrayList;
 
 /**
  * The agent's cursor on the phone: a purple arrow with a short word beside it, drawn above every app.
- * Started from the PC as `adb shell CLASSPATH=<jar> app_process / borges.Cursor`, the way scrcpy starts its
+ * Started from the PC as `adb shell CLASSPATH=<jar> app_process / phonepilot.Cursor`, the way scrcpy starts its
  * server, so it runs as the shell user. Android 16 refuses a window from a process the activity manager did not
  * start, so the cursor is SurfaceFlinger layers instead: they have no input window, so touches reach the app under
  * them, and they are gone as soon as this process ends. Commands come in as JSON lines on stdin, answers go out
@@ -139,7 +139,7 @@ public final class Cursor {
                 // The PC closed the pipe: the agent is done, and the layers go with this process.
                 quit(0);
             }
-        }, "borges-cursor-stdin");
+        }, "phone-pilot-cursor-stdin");
         reader.setDaemon(true);
         reader.start();
     }
@@ -349,11 +349,11 @@ final class Overlay {
         arrow.close();
 
         rs = Math.round(2 * (RING_R * 1.7f + 2) * d);
-        SurfaceControl.Builder rootBuilder = new SurfaceControl.Builder().setName("BorgesAgent");
+        SurfaceControl.Builder rootBuilder = new SurfaceControl.Builder().setName("PhonePilot");
         Cursor.call(rootBuilder, "setContainerLayer");
         root = rootBuilder.build();
-        arrowLayer = layer("BorgesAgentCursor", Math.round((LEFT + RIGHT) * d), Math.round(BOX_H * d), root);
-        ringLayer = layer("BorgesAgentClick", rs, rs, root);
+        arrowLayer = layer("PhonePilotCursor", Math.round((LEFT + RIGHT) * d), Math.round(BOX_H * d), root);
+        ringLayer = layer("PhonePilotClick", rs, rs, root);
         arrowSurface = new Surface(arrowLayer);
         ringSurface = new Surface(ringLayer);
         boolean allTrusted = true;

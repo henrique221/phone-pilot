@@ -82,34 +82,34 @@ const ops = (child) => child.commands.map((c) => c.op);
 
 test('on for sessions, off for a scheduled job unless asked for', () => {
   assert.equal(pointerEnabled({}), true);
-  assert.equal(pointerEnabled({ BORGES_ANDROID_POINTER: 'talvez' }), true);
-  assert.equal(pointerEnabled({ BORGES_ANDROID_OWNER: ' ' }), true);
-  assert.equal(pointerEnabled({ BORGES_ANDROID_OWNER: 'poster' }), false);
+  assert.equal(pointerEnabled({ PHONE_PILOT_POINTER: 'talvez' }), true);
+  assert.equal(pointerEnabled({ PHONE_PILOT_OWNER: ' ' }), true);
+  assert.equal(pointerEnabled({ PHONE_PILOT_OWNER: 'poster' }), false);
   for (const on of ['on', 'ON', '1', 'true', 'ligado', ' ligada ']) {
-    assert.equal(pointerEnabled({ BORGES_ANDROID_OWNER: 'poster', BORGES_ANDROID_POINTER: on }), true);
+    assert.equal(pointerEnabled({ PHONE_PILOT_OWNER: 'poster', PHONE_PILOT_POINTER: on }), true);
   }
-  for (const off of ['off', 'OFF', '0', 'false', 'desligado']) assert.equal(pointerEnabled({ BORGES_ANDROID_POINTER: off }), false);
+  for (const off of ['off', 'OFF', '0', 'false', 'desligado']) assert.equal(pointerEnabled({ PHONE_PILOT_POINTER: off }), false);
 });
 
-test('pointer.enabled in config.json turns the arrow off; BORGES_ANDROID_POINTER wins over it', () => {
+test('pointer.enabled in config.json turns the arrow off; PHONE_PILOT_POINTER wins over it', () => {
   const on = normalizeConfig({});
   const off = normalizeConfig({ pointer: { enabled: false } });
   assert.equal(pointerEnabled({}, on), true);
   assert.equal(pointerEnabled({}, off), false);
-  assert.equal(pointerEnabled({ BORGES_ANDROID_POINTER: 'on' }, off), true);
-  assert.equal(pointerEnabled({ BORGES_ANDROID_POINTER: 'off' }, on), false);
-  assert.equal(pointerEnabled({ BORGES_ANDROID_OWNER: 'poster' }, on), false);
+  assert.equal(pointerEnabled({ PHONE_PILOT_POINTER: 'on' }, off), true);
+  assert.equal(pointerEnabled({ PHONE_PILOT_POINTER: 'off' }, on), false);
+  assert.equal(pointerEnabled({ PHONE_PILOT_OWNER: 'poster' }, on), false);
 });
 
 test('the jar on the phone is named by its hash, and the start line says when it is missing', () => {
   const one = remoteJar(Buffer.from('one'));
-  assert.match(one, /^\/data\/local\/tmp\/borges-cursor-[0-9a-f]{10}\.jar$/);
+  assert.match(one, /^\/data\/local\/tmp\/phone-pilot-cursor-[0-9a-f]{10}\.jar$/);
   assert.equal(one, remoteJar(Buffer.from('one')));
   assert.notEqual(one, remoteJar(Buffer.from('two')));
-  assert.match(remoteJar(), /^\/data\/local\/tmp\/borges-cursor-[0-9a-f]{10}\.jar$/); // the built jar
+  assert.match(remoteJar(), /^\/data\/local\/tmp\/phone-pilot-cursor-[0-9a-f]{10}\.jar$/); // the built jar
   const start = startCommand(one);
   assert.ok(start.startsWith(`[ -f ${one} ] || { echo missing; exit 3; };`), start);
-  assert.ok(start.endsWith(`CLASSPATH=${one} exec app_process / borges.Cursor`), start);
+  assert.ok(start.endsWith(`CLASSPATH=${one} exec app_process / phonepilot.Cursor`), start);
   assert.ok(cleanupCommand(one).includes(`grep -v -x -F ${one} | xargs rm -f`));
 });
 

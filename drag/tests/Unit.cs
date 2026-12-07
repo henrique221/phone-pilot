@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using BorgesAndroid.Drag;
+using PhonePilot.Drag;
 
 static class Unit
 {
@@ -201,12 +201,12 @@ static class Unit
         });
 
         // ---- drag.exe's command line, and where its files are
-        Test("Layout: the home from BORGES_ANDROID_HOME or the profile; config.json, log and bundled adb in it", () =>
+        Test("Layout: the home from PHONE_PILOT_HOME or the profile; config.json, log and bundled adb in it", () =>
         {
-            Eq(@"C:\Users\voce\.borges-android", Layout.DefaultHome(Env("USERPROFILE", @"C:\Users\voce")));
-            Eq(@"E:\ba", Layout.DefaultHome(Env("USERPROFILE", @"C:\Users\voce", "BORGES_ANDROID_HOME", @" E:\ba ")));
+            Eq(@"C:\Users\voce\.phone-pilot", Layout.DefaultHome(Env("USERPROFILE", @"C:\Users\voce")));
+            Eq(@"E:\ba", Layout.DefaultHome(Env("USERPROFILE", @"C:\Users\voce", "PHONE_PILOT_HOME", @" E:\ba ")));
             Eq(@"E:\ba\config.json", Layout.ConfigFile(@"E:\ba", Env()));
-            Eq(@"E:\outro.json", Layout.ConfigFile(@"E:\ba", Env("BORGES_ANDROID_CONFIG", @"E:\outro.json")));
+            Eq(@"E:\outro.json", Layout.ConfigFile(@"E:\ba", Env("PHONE_PILOT_CONFIG", @"E:\outro.json")));
             Eq(@"E:\ba\logs\drag.log", Layout.LogFile(@"E:\ba", false));
             Eq(@"E:\ba\logs\drag-test.log", Layout.LogFile(@"E:\ba", true));
             Eq(@"E:\ba\tools\platform-tools\adb.exe", Layout.BundledAdb(@"E:\ba"));
@@ -214,18 +214,18 @@ static class Unit
         Test("Options.Parse: no options is the normal copy, in the default home", () =>
         {
             var o = Options.Parse(new string[0], Env("USERPROFILE", @"C:\Users\voce"));
-            Eq(@"C:\Users\voce\.borges-android", o.Home); Eq(null, o.Folder); Eq(null, o.Serial); Eq(null, o.Error);
+            Eq(@"C:\Users\voce\.phone-pilot", o.Home); Eq(null, o.Folder); Eq(null, o.Serial); Eq(null, o.Error);
             Eq(false, o.IsTest);
-            Eq(@"Local\BorgesAndroid.Drag", o.MutexName); Eq(@"Local\BorgesAndroid.Drag.Exit", o.ExitEventName);
+            Eq(@"Local\PhonePilot.Drag", o.MutexName); Eq(@"Local\PhonePilot.Drag.Exit", o.ExitEventName);
         });
-        Test("Options.Parse: --home beats BORGES_ANDROID_HOME; --serial and --folder make a test copy with its own names", () =>
+        Test("Options.Parse: --home beats PHONE_PILOT_HOME; --serial and --folder make a test copy with its own names", () =>
         {
-            var env = Env("USERPROFILE", @"C:\Users\voce", "BORGES_ANDROID_HOME", @"E:\outra");
+            var env = Env("USERPROFILE", @"C:\Users\voce", "PHONE_PILOT_HOME", @"E:\outra");
             Eq(@"E:\outra", Options.Parse(new string[0], env).Home, "env");
             var o = Options.Parse(new[] { "--home", @"E:\ba", "--folder", "/sdcard/DCIM/t/", "--serial", "R5CT11111111" }, env);
             Eq(@"E:\ba", o.Home); Eq("/sdcard/DCIM/t/", o.Folder); Eq("R5CT11111111", o.Serial); Eq(null, o.Error);
             Eq(true, o.IsTest);
-            Eq(@"Local\BorgesAndroid.Drag.Test", o.MutexName); Eq(@"Local\BorgesAndroid.Drag.Test.Exit", o.ExitEventName);
+            Eq(@"Local\PhonePilot.Drag.Test", o.MutexName); Eq(@"Local\PhonePilot.Drag.Test.Exit", o.ExitEventName);
             Eq("/sdcard/x/", Options.Parse(new[] { "--pasta", "/sdcard/x/" }, env).Folder, "--pasta");
             Eq(true, Options.Parse(new[] { "--serial", "XM0TEST00001" }, env).IsTest, "--serial alone");
             Eq(false, Options.Parse(new[] { "--home", @"E:\ba" }, env).IsTest, "--home alone");
@@ -234,7 +234,7 @@ static class Unit
         {
             var env = Env("USERPROFILE", @"C:\Users\voce");
             var missing = Options.Parse(new[] { "--home" }, env);
-            Eq("--home sem valor", missing.Error); Eq(@"C:\Users\voce\.borges-android", missing.Home);
+            Eq("--home sem valor", missing.Error); Eq(@"C:\Users\voce\.phone-pilot", missing.Home);
             Eq("--serial sem valor", Options.Parse(new[] { "--serial", " " }, env).Error);
             var unknown = Options.Parse(new[] { "--outra", "--home", @"E:\ba" }, env);
             Eq("opção desconhecida: --outra", unknown.Error); Eq(@"E:\ba", unknown.Home);
@@ -243,19 +243,19 @@ static class Unit
         });
 
         // ---- which adb: the order server/lib/config.mjs (resolveTool) uses
-        Test("AdbFinder: BORGES_ADB, then config.json's adb if that file exists, then the bundled one, then the PATH", () =>
+        Test("AdbFinder: PHONE_PILOT_ADB, then config.json's adb if that file exists, then the bundled one, then the PATH", () =>
         {
-            const string home = @"C:\Users\voce\.borges-android";
+            const string home = @"C:\Users\voce\.phone-pilot";
             const string sdk = @"C:\sdk\platform-tools\adb.exe";
             const string bundled = home + @"\tools\platform-tools\adb.exe";
             var pc = new FakePc();
             pc.Files[home + @"\config.json"] = "{ \"version\": 1, \"adb\": \" C:\\\\sdk\\\\platform-tools\\\\adb.exe \", \"phones\": [] }";
             pc.Files[sdk] = "";
             pc.Files[bundled] = "";
-            pc.Vars["BORGES_ADB"] = @"C:\outro\adb.exe";
+            pc.Vars["PHONE_PILOT_ADB"] = @"C:\outro\adb.exe";
             string problem;
-            Eq(@"C:\outro\adb.exe", pc.Finder(home).Find(out problem), "BORGES_ADB");
-            pc.Vars.Remove("BORGES_ADB");
+            Eq(@"C:\outro\adb.exe", pc.Finder(home).Find(out problem), "PHONE_PILOT_ADB");
+            pc.Vars.Remove("PHONE_PILOT_ADB");
             Eq(sdk, pc.Finder(home).Find(out problem), "config.json");
             pc.Files.Remove(sdk);
             Eq(bundled, pc.Finder(home).Find(out problem), "config.json names a file that is not there");
@@ -263,7 +263,7 @@ static class Unit
             Eq("adb", pc.Finder(home).Find(out problem), "PATH");
             Eq(null, problem, "problem");
         });
-        Test("AdbFinder: BORGES_ANDROID_CONFIG; a broken config.json is reported and skipped", () =>
+        Test("AdbFinder: PHONE_PILOT_CONFIG; a broken config.json is reported and skipped", () =>
         {
             var pc = new FakePc();
             pc.Files[@"E:\ba\tools\platform-tools\adb.exe"] = "";
@@ -273,7 +273,7 @@ static class Unit
             True(problem != null && problem.StartsWith(@"não deu para ler E:\ba\config.json ("), "problem: " + problem);
             pc.Files[@"E:\outro\config.json"] = "{ \"adb\": \"E:\\\\outro\\\\adb.exe\" }";
             pc.Files[@"E:\outro\adb.exe"] = "";
-            pc.Vars["BORGES_ANDROID_CONFIG"] = @"E:\outro\config.json";
+            pc.Vars["PHONE_PILOT_CONFIG"] = @"E:\outro\config.json";
             Eq(@"E:\outro\adb.exe", pc.Finder(@"E:\ba").Find(out problem));
             Eq(null, problem, "problem");
         });

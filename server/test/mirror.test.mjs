@@ -12,11 +12,11 @@ import {
 
 const A = { serial: 'R5CT11111111', ids: ['R5CT11111111', '192.0.2.9:42155'], titles: ['Galaxy A55', 'SM-A556E'] };
 const B = { serial: 'XM0TEST00001', ids: ['192.0.2.12:34985'], titles: ['Moto de testes', 'moto-g84-5G'] };
-const EXE = '"C:/Users/Teste/.borges-android/tools/scrcpy/scrcpy.exe"';
+const EXE = '"C:/Users/Teste/.phone-pilot/tools/scrcpy/scrcpy.exe"';
 
 test('splits a Windows command line the way scrcpy reads it', () => {
   assert.deepEqual(splitCommandLine(`${EXE} --serial=R5CT11111111 --window-title="Galaxy A55" --no-audio`),
-    ['C:/Users/Teste/.borges-android/tools/scrcpy/scrcpy.exe', '--serial=R5CT11111111', '--window-title=Galaxy A55', '--no-audio']);
+    ['C:/Users/Teste/.phone-pilot/tools/scrcpy/scrcpy.exe', '--serial=R5CT11111111', '--window-title=Galaxy A55', '--no-audio']);
   assert.deepEqual(splitCommandLine('scrcpy.exe  "--window-title=Moto de testes"\t--no-audio '),
     ['scrcpy.exe', '--window-title=Moto de testes', '--no-audio']);
   assert.deepEqual(splitCommandLine(''), []);
@@ -109,9 +109,9 @@ test('reads where the tray icon last saw a window', () => {
 });
 
 test('the tray icon\'s file lives in <home>\\state\\tray.json', () => {
-  const home = mkdtempSync(join(tmpdir(), 'borges-android-casa-'));
+  const home = mkdtempSync(join(tmpdir(), 'phone-pilot-casa-'));
   try {
-    const env = { BORGES_ANDROID_HOME: home };
+    const env = { PHONE_PILOT_HOME: home };
     assert.equal(readTrayPlace(B.serial, env), null, 'no tray icon');
     mkdirSync(join(home, 'state'));
     const saved = { placements: { [B.serial]: { X: -1084, Y: 74, W: 421, H: 942, At: 1700000000000 } } };
@@ -154,16 +154,16 @@ test('a saved place on a screen that left opens where scrcpy picks', () => {
   assert.deepEqual(visiblePlace(['--window-x=1890', '--window-y=74'], [three[0]]), [], 'only 30 px of the bar on a screen');
 });
 
-test('mirror.enabled in config.json turns the windows off; BORGES_ANDROID_MIRROR wins over it', () => {
+test('mirror.enabled in config.json turns the windows off; PHONE_PILOT_MIRROR wins over it', () => {
   const on = normalizeConfig({});
   const off = normalizeConfig({ mirror: { enabled: false } });
   assert.equal(mirrorEnabled({}, on, 'win32'), true);
   assert.equal(mirrorEnabled({}, null, 'win32'), true);
   assert.equal(mirrorEnabled({}, off, 'win32'), false);
-  assert.equal(mirrorEnabled({ BORGES_ANDROID_MIRROR: 'on' }, off, 'win32'), true);
-  assert.equal(mirrorEnabled({ BORGES_ANDROID_MIRROR: 'off' }, on, 'win32'), false);
-  assert.equal(mirrorEnabled({ BORGES_ANDROID_MIRROR: 'desligado' }, on, 'win32'), false);
-  assert.equal(mirrorEnabled({ BORGES_ANDROID_MIRROR: 'talvez' }, off, 'win32'), false, 'a value it does not know leaves config.json in charge');
+  assert.equal(mirrorEnabled({ PHONE_PILOT_MIRROR: 'on' }, off, 'win32'), true);
+  assert.equal(mirrorEnabled({ PHONE_PILOT_MIRROR: 'off' }, on, 'win32'), false);
+  assert.equal(mirrorEnabled({ PHONE_PILOT_MIRROR: 'desligado' }, on, 'win32'), false);
+  assert.equal(mirrorEnabled({ PHONE_PILOT_MIRROR: 'talvez' }, off, 'win32'), false, 'a value it does not know leaves config.json in charge');
   assert.equal(mirrorEnabled({}, on, 'linux'), false, 'the windows are a Windows feature');
 });
 
@@ -172,7 +172,7 @@ test('ensureMirror stops early when the windows are off or scrcpy is missing', a
   const phone = { serial: B.serial, id: '192.0.2.12:34985', ids: B.ids, ports: '27193:27202', title: 'Moto de testes', titles: B.titles };
   const windows = process.platform === 'win32';
   assert.deepEqual(await ensureMirror(phone, { enabled: false }), { status: windows ? 'desligado' : 'so-windows', pid: 0 });
-  const scrcpy = join(tmpdir(), 'borges-android-sem-scrcpy', 'scrcpy.exe');
+  const scrcpy = join(tmpdir(), 'phone-pilot-sem-scrcpy', 'scrcpy.exe');
   assert.deepEqual(await ensureMirror(phone, { enabled: true, scrcpy }), { status: windows ? 'sem-scrcpy' : 'so-windows', pid: 0 });
   assert.deepEqual(await ensureMirror(phone, { asked: true, scrcpy }), { status: windows ? 'sem-scrcpy' : 'so-windows', pid: 0 });
 });

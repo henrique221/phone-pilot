@@ -2,7 +2,7 @@
 using System.Globalization;
 using System.IO;
 
-namespace BorgesAndroid.Drag {
+namespace PhonePilot.Drag {
     // <home>\logs\drag.log, kept under 1 MB (the previous one goes to .1). Nothing is written before Open, so the unit
     // tests leave no log behind.
     static class Log {

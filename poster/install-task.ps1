@@ -1,9 +1,9 @@
-﻿# Creates, updates or removes the Task Scheduler task "borges-android postagens", which runs one round of the posting
+﻿# Creates, updates or removes the Task Scheduler task "phone-pilot postagens", which runs one round of the posting
 # robot (node <home>\app\poster\poster.mjs run --home <home>) every posting.scheduler.everyMinutes minutes inside
 # posting.scheduler.activeHours, as the current user, only while they are signed in, with no window.
 #   install-task.ps1 [-HomeDir <dir>] [-Node <node.exe>]   create or update the task
 #   install-task.ps1 [-HomeDir <dir>] -Remove               remove the task (queue, history and config stay)
-# -HomeDir: the installation folder (default: BORGES_ANDROID_HOME, else %USERPROFILE%\.borges-android).
+# -HomeDir: the installation folder (default: PHONE_PILOT_HOME, else %USERPROFILE%\.phone-pilot).
 # -Node: the node.exe that runs the robot (default: the one on the PATH; Node 22 or newer).
 # The times are read from config.json when the task is made: run this again after changing them.
 param(
@@ -12,11 +12,11 @@ param(
     [switch]$Remove
 )
 $ErrorActionPreference = 'Stop'
-$TaskName = 'borges-android postagens'
+$TaskName = 'phone-pilot postagens'
 
 if (-not $HomeDir) {
-    $HomeDir = "$env:BORGES_ANDROID_HOME".Trim()
-    if (-not $HomeDir) { $HomeDir = Join-Path $env:USERPROFILE '.borges-android' }
+    $HomeDir = "$env:PHONE_PILOT_HOME".Trim()
+    if (-not $HomeDir) { $HomeDir = Join-Path $env:USERPROFILE '.phone-pilot' }
 }
 $HomeDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($HomeDir)
 
@@ -69,7 +69,7 @@ if ($LASTEXITCODE -ne 0 -or -not $version -or [int]($version.Split('.')[0]) -lt 
 
 # What config.json says now; the defaults are the robot's own.
 $every = 10; $from = 9 * 60; $to = 22 * 60; $timeout = 720; $fallbacks = 0; $enabled = $false; $mode = 'rehearse'
-$configFile = "$env:BORGES_ANDROID_CONFIG".Trim()
+$configFile = "$env:PHONE_PILOT_CONFIG".Trim()
 if (-not $configFile) { $configFile = Join-Path $HomeDir 'config.json' }
 if (Test-Path -LiteralPath $configFile) {
     try {
@@ -105,7 +105,7 @@ $action = New-ScheduledTaskAction -Execute (Join-Path $env:SystemRoot 'System32\
 $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit $limit -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
 Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force `
-    -Description "borges-android: publica pelo celular os posts da fila em $(Join-Path $HomeDir 'posts\queue'). Pasta: $HomeDir" | Out-Null
+    -Description "phone-pilot: publica pelo celular os posts da fila em $(Join-Path $HomeDir 'posts\queue'). Pasta: $HomeDir" | Out-Null
 
 $at = '{0:hh\:mm}' -f [timespan]::FromMinutes($from)
 $when = if ($window -le $every) { "uma vez por dia, às $at" } elseif ($window -eq 1440) { "a cada $every min, o dia todo" } else {

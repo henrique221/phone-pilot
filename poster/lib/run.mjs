@@ -138,8 +138,8 @@ async function runAgent(post, phone, ctx) {
   if (phone.problem) return { status: 'blocked', detail: phone.problem };
   const claude = ctx.claude || ctx.findClaude(ctx.env);
   if (!claude) return { problem: 'setup', detail: 'não achei o claude.exe (Claude Code). Instale o Claude Code ou passe --claude.' };
-  if (!existsSync(ctx.server)) return { problem: 'setup', detail: `não achei o servidor do borges-android em ${ctx.server}` };
-  const work = mkdtempSync(join(tmpdir(), 'borges-poster-'));
+  if (!existsSync(ctx.server)) return { problem: 'setup', detail: `não achei o servidor do phone-pilot em ${ctx.server}` };
+  const work = mkdtempSync(join(tmpdir(), 'phone-pilot-poster-'));
   try {
     const mcpPath = join(work, 'mcp.json');
     let prepared;

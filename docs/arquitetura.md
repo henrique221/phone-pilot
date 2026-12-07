@@ -1,8 +1,8 @@
-# Como o borges-android funciona por dentro
+# Como o phone-pilot funciona por dentro
 
 Este documento é para quem quer entender ou mudar o código. Para instalar, leia [instalacao.md](instalacao.md).
 
-O borges-android deixa um agente do Claude Code ver e usar um celular Android ligado ao PC. Ele faz isso pelo adb, a ferramenta de depuração do próprio Android. Funciona pelo cabo USB ou pelo Wi-Fi e não mexe no mouse nem no teclado do PC. A parte do PC roda só no Windows, por enquanto.
+O phone-pilot deixa um agente do Claude Code ver e usar um celular Android ligado ao PC. Ele faz isso pelo adb, a ferramenta de depuração do próprio Android. Funciona pelo cabo USB ou pelo Wi-Fi e não mexe no mouse nem no teclado do PC. A parte do PC roda só no Windows, por enquanto.
 
 ## As peças
 
@@ -13,17 +13,17 @@ O borges-android deixa um agente do Claude Code ver e usar um celular Android li
 | `tray/` | Ícone na bandeja do Windows que abre a tela de cada celular numa janela | Tarefa do Agendador, ao entrar no Windows |
 | `drag/` | Põe a data de agora nas fotos soltas na janela do celular, para elas aparecerem primeiro na galeria | Tarefa do Agendador, ao entrar no Windows |
 | `poster/` | Posta nas redes sociais pelo app do celular: guias por rede e um robô que posta uma fila | O servidor lê os guias; o robô é uma tarefa do Agendador |
-| `skill/` | Instruções para o agente usar tudo isso | Copiada para `%USERPROFILE%\.claude\skills\borges-android` |
+| `skill/` | Instruções para o agente usar tudo isso | Copiada para `%USERPROFILE%\.claude\skills\phone-pilot` |
 | `install.ps1`, `installer/` | Instala, atualiza, adiciona celular e desinstala | PowerShell |
 
 A janela que mostra a tela do celular é o [scrcpy](https://github.com/Genymobile/scrcpy). O instalador baixa o scrcpy e o adb (Android SDK Platform-Tools, do Google). Nenhum dos dois vai dentro do repositório.
 
 ## Pasta de instalação
 
-Tudo fica em `%USERPROFILE%\.borges-android`. A variável `BORGES_ANDROID_HOME` troca a pasta. O instalador não usa o `AppData` porque, no Windows, um programa aberto pelo app do Claude grava o `AppData` numa pasta virtual que os outros programas não veem.
+Tudo fica em `%USERPROFILE%\.phone-pilot`. A variável `PHONE_PILOT_HOME` troca a pasta. O instalador não usa o `AppData` porque, no Windows, um programa aberto pelo app do Claude grava o `AppData` numa pasta virtual que os outros programas não veem.
 
 ```
-.borges-android\
+.phone-pilot\
   config.json            configuração de tudo (abaixo)
   app\server\            cópia de server\ do repositório
   app\poster\            cópia de poster\
@@ -98,7 +98,7 @@ Cada rede tem um guia em Markdown, em `poster/recipes/<rede>.md`: o passo a pass
 
 ## O robô de postagens
 
-`poster\poster.mjs run` pega na fila o post mais antigo cuja hora chegou e chama o Claude Code sem janela (`claude -p`), só com as ferramentas do borges-android, para publicar pelo app. Ele roda pela tarefa do Agendador a cada `everyMinutes` minutos, dentro de `activeHours`.
+`poster\poster.mjs run` pega na fila o post mais antigo cuja hora chegou e chama o Claude Code sem janela (`claude -p`), só com as ferramentas do phone-pilot, para publicar pelo app. Ele roda pela tarefa do Agendador a cada `everyMinutes` minutos, dentro de `activeHours`.
 
 Um post é um arquivo em `posts\queue`:
 
@@ -143,13 +143,13 @@ O resultado de cada rodada vai para `posts\history.jsonl`. Um post publicado vai
 
 | Variável | O que faz |
 |---|---|
-| `BORGES_ANDROID_HOME` | Pasta de instalação |
-| `BORGES_ANDROID_CONFIG` | Outro `config.json` |
-| `BORGES_ADB`, `BORGES_SCRCPY`, `BORGES_FFMPEG` | Outro programa, acima do `config.json` |
-| `BORGES_ANDROID_SERIAL` | Celular das ferramentas sem `device`, acima do padrão |
-| `BORGES_ANDROID_OWNER` | Nome de quem chama, para a trava `[outra-sessao]` (o robô usa `poster`) |
-| `BORGES_ANDROID_MIRROR=off` | Não abrir janelas do scrcpy |
-| `BORGES_ANDROID_POINTER=off` / `on` | Desliga a seta, ou liga para quem tem `BORGES_ANDROID_OWNER` |
+| `PHONE_PILOT_HOME` | Pasta de instalação |
+| `PHONE_PILOT_CONFIG` | Outro `config.json` |
+| `PHONE_PILOT_ADB`, `PHONE_PILOT_SCRCPY`, `PHONE_PILOT_FFMPEG` | Outro programa, acima do `config.json` |
+| `PHONE_PILOT_SERIAL` | Celular das ferramentas sem `device`, acima do padrão |
+| `PHONE_PILOT_OWNER` | Nome de quem chama, para a trava `[outra-sessao]` (o robô usa `poster`) |
+| `PHONE_PILOT_MIRROR=off` | Não abrir janelas do scrcpy |
+| `PHONE_PILOT_POINTER=off` / `on` | Desliga a seta, ou liga para quem tem `PHONE_PILOT_OWNER` |
 
 ## Linha de comando do servidor
 
@@ -166,11 +166,11 @@ O resultado de cada rodada vai para `posts\history.jsonl`. Um post publicado vai
 
 | Coisa | Nome |
 |---|---|
-| Tarefas do Agendador | `borges-android bandeja`, `borges-android arrastar`, `borges-android postagens` |
-| Atalho no menu Iniciar | `Celulares (borges-android)` |
-| Eventos e travas | `Local\BorgesAndroid.Tray.Exit`, `Local\BorgesAndroid.Tray`, `Local\BorgesAndroid.Tray.Show` (abrir o ícone de novo mostra o menu do que já está rodando), `Local\BorgesAndroid.Drag.Exit`, `Local\BorgesAndroid.Drag` |
-| Cópia de teste do ajudante de arrastar (`drag.exe --serial`) | `Local\BorgesAndroid.Drag.Test`, `Local\BorgesAndroid.Drag.Test.Exit`, log em `logs\drag-test.log` |
-| Servidor MCP no Claude Code | `borges-android` |
+| Tarefas do Agendador | `phone-pilot bandeja`, `phone-pilot arrastar`, `phone-pilot postagens` |
+| Atalho no menu Iniciar | `Celulares (phone-pilot)` |
+| Eventos e travas | `Local\PhonePilot.Tray.Exit`, `Local\PhonePilot.Tray`, `Local\PhonePilot.Tray.Show` (abrir o ícone de novo mostra o menu do que já está rodando), `Local\PhonePilot.Drag.Exit`, `Local\PhonePilot.Drag` |
+| Cópia de teste do ajudante de arrastar (`drag.exe --serial`) | `Local\PhonePilot.Drag.Test`, `Local\PhonePilot.Drag.Test.Exit`, log em `logs\drag-test.log` |
+| Servidor MCP no Claude Code | `phone-pilot` |
 
 ## Codificação e testes
 

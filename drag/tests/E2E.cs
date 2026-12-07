@@ -2,7 +2,7 @@
 // scrcpy's own drag and drop does) leaves the PC's old date and FixMisdated dates it now, for photos and videos;
 // DirStamp sees a file land; Pushes sees an adb push while it runs; DropDates dates a drop on its next look.
 // Needs a phone connected to adb, and ffmpeg on the PATH for the video test. The adb is the one drag.exe would run
-// without --home (BORGES_ADB, else the config.json of BORGES_ANDROID_HOME or %USERPROFILE%\.borges-android).
+// without --home (PHONE_PILOT_ADB, else the config.json of PHONE_PILOT_HOME or %USERPROFILE%\.phone-pilot).
 // Usage: e2e.exe <adb id>
 using System;
 using System.Collections.Generic;
@@ -14,11 +14,11 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using BorgesAndroid.Drag;
+using PhonePilot.Drag;
 
 static class E2E
 {
-    const string Folder = "/sdcard/DCIM/borges-android-teste/";
+    const string Folder = "/sdcard/DCIM/phone-pilot-teste/";
     const string Query = "content query --uri content://media/external/file --projection ";
     static int pass, fail;
 
@@ -124,7 +124,7 @@ static class E2E
         if (problem != null) Console.WriteLine(problem);
         Console.WriteLine("adb: " + exe);
         var phone = new Phone(new Adb(args[0], exe));
-        string local = Path.Combine(Path.GetTempPath(), "borges-android-drag-e2e");
+        string local = Path.Combine(Path.GetTempPath(), "phone-pilot-drag-e2e");
         if (Directory.Exists(local)) Directory.Delete(local, true);
         Directory.CreateDirectory(local);
         RemoveFolder(phone);

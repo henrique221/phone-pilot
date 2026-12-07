@@ -11,16 +11,16 @@ import { answer } from './helpers.mjs';
 const valueOf = (args, flag) => args[args.indexOf(flag) + 1];
 
 describe('the claude command line', () => {
-  test('only the borges-android tools, JSON out, nothing saved', () => {
+  test('only the phone-pilot tools, JSON out, nothing saved', () => {
     const args = claudeArgs({ mcpConfigPath: 'C:\\t\\mcp.json', system: 'SYSTEM', model: 'sonnet' });
     assert.deepEqual(args.slice(0, 3), ['--print', '--output-format', 'json']);
     assert.deepEqual(JSON.parse(valueOf(args, '--json-schema')), RESULT_SCHEMA);
     assert.equal(valueOf(args, '--tools'), '');
     for (const flag of ['--restricted', '--strict-mcp-config', '--no-session-persistence']) assert.ok(args.includes(flag), flag);
     assert.equal(valueOf(args, '--mcp-config'), 'C:\\t\\mcp.json');
-    assert.equal(valueOf(args, '--allowedTools'), 'mcp__borges-android');
+    assert.equal(valueOf(args, '--allowedTools'), 'mcp__phone-pilot');
     assert.deepEqual(valueOf(args, '--disallowedTools').split(','), DENIED_TOOLS);
-    assert.ok(DENIED_TOOLS.includes('mcp__borges-android__pull_media'));
+    assert.ok(DENIED_TOOLS.includes('mcp__phone-pilot__pull_media'));
     assert.equal(valueOf(args, '--system-prompt'), 'SYSTEM');
     assert.equal(valueOf(args, '--model'), 'sonnet');
     assert.equal(valueOf(args, '--effort'), 'medium');
@@ -47,14 +47,14 @@ describe('the MCP config', () => {
     const cfg = mcpConfig({ node: 'node.exe', home: 'C:\\h', serial: 'PHONE0002' });
     assert.deepEqual(cfg, {
       mcpServers: {
-        'borges-android': {
+        'phone-pilot': {
           type: 'stdio', command: 'node.exe', args: [SERVER_PATH],
-          env: { BORGES_ANDROID_HOME: 'C:\\h', BORGES_ANDROID_OWNER: 'poster', BORGES_ANDROID_SERIAL: 'PHONE0002' },
+          env: { PHONE_PILOT_HOME: 'C:\\h', PHONE_PILOT_OWNER: 'poster', PHONE_PILOT_SERIAL: 'PHONE0002' },
         },
       },
     });
     assert.equal(SERVER_PATH, resolve(fileURLToPath(import.meta.url), '..', '..', '..', 'server', 'server.mjs'));
-    assert.equal('BORGES_ANDROID_SERIAL' in mcpConfig({ node: 'n', home: 'h' }).mcpServers['borges-android'].env, false);
+    assert.equal('PHONE_PILOT_SERIAL' in mcpConfig({ node: 'n', home: 'h' }).mcpServers['phone-pilot'].env, false);
   });
 
   test('no API key reaches claude, whatever its case', () => {
@@ -120,8 +120,8 @@ describe('reading the answer', () => {
 describe('finding claude', () => {
   const has = (...paths) => (p) => paths.includes(p);
 
-  test('BORGES_CLAUDE, then the npm install, the native install and the PATH', () => {
-    assert.equal(findClaude({ BORGES_CLAUDE: 'D:\\c.exe' }, () => false, 'win32'), 'D:\\c.exe');
+  test('PHONE_PILOT_CLAUDE, then the npm install, the native install and the PATH', () => {
+    assert.equal(findClaude({ PHONE_PILOT_CLAUDE: 'D:\\c.exe' }, () => false, 'win32'), 'D:\\c.exe');
     const npm = join('C:\\U\\AppData\\Roaming', 'npm', 'node_modules', '@anthropic-ai', 'claude-code', 'bin', 'claude.exe');
     const native = join('C:\\U', '.local', 'bin', 'claude.exe');
     const onPath = join('C:\\tools', 'claude.exe');

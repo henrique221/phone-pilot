@@ -2,7 +2,7 @@
 using System.Globalization;
 using System.Linq;
 
-namespace BorgesAndroid.Drag {
+namespace PhonePilot.Drag {
     // What DropDates does on one phone, through adb.
     public sealed class Phone : IDropPhone {
         public readonly Adb Adb;

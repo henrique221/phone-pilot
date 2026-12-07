@@ -1,4 +1,4 @@
-# Servidor MCP do borges-android
+# Servidor MCP do phone-pilot
 
 O servidor deixa um agente do Claude Code ver e usar os celulares Android ligados ao PC, pelo cabo USB ou pelo Wi-Fi. Ele tira print, lê a tela pela acessibilidade, toca, arrasta, digita, aperta teclas, abre apps e passa fotos e vídeos. Tudo vai pelo adb. O mouse e o teclado do PC ficam livres para você.
 
@@ -69,15 +69,15 @@ Com `[sem-celular]`, `[nao-autorizado]` e `[bloqueado]`, o agente avisa o usuár
 
 | Variável | O que faz |
 |---|---|
-| `BORGES_ANDROID_HOME` | A pasta de instalação. Padrão: `%USERPROFILE%\.borges-android` |
-| `BORGES_ANDROID_CONFIG` | Outro `config.json` |
-| `BORGES_ADB`, `BORGES_SCRCPY`, `BORGES_FFMPEG` | Outro programa. Vale mais que o `config.json` |
-| `BORGES_ANDROID_SERIAL` | O celular das ferramentas sem `device`, no lugar do padrão |
-| `BORGES_ANDROID_OWNER` | O nome de quem chama, para a trava `[outra-sessao]`. Quem usa fica sem a seta |
-| `BORGES_ANDROID_MIRROR` | `off` desliga a janela automática. `on` liga, mesmo com `mirror.enabled: false` |
-| `BORGES_ANDROID_POINTER` | `off` desliga a seta. `on` liga, mesmo com `pointer.enabled: false` ou com `BORGES_ANDROID_OWNER` |
+| `PHONE_PILOT_HOME` | A pasta de instalação. Padrão: `%USERPROFILE%\.phone-pilot` |
+| `PHONE_PILOT_CONFIG` | Outro `config.json` |
+| `PHONE_PILOT_ADB`, `PHONE_PILOT_SCRCPY`, `PHONE_PILOT_FFMPEG` | Outro programa. Vale mais que o `config.json` |
+| `PHONE_PILOT_SERIAL` | O celular das ferramentas sem `device`, no lugar do padrão |
+| `PHONE_PILOT_OWNER` | O nome de quem chama, para a trava `[outra-sessao]`. Quem usa fica sem a seta |
+| `PHONE_PILOT_MIRROR` | `off` desliga a janela automática. `on` liga, mesmo com `mirror.enabled: false` |
+| `PHONE_PILOT_POINTER` | `off` desliga a seta. `on` liga, mesmo com `pointer.enabled: false` ou com `PHONE_PILOT_OWNER` |
 
-Sem `BORGES_ADB`, o servidor usa o adb do `config.json`, depois a cópia em `tools\platform-tools`, depois o do `PATH`. Use sempre o mesmo adb em tudo que mexe nos celulares. Um adb de outra versão derruba o servidor do adb que está rodando, e todo programa que usa os celulares perde a conexão. Alguns programas trazem um adb antigo próprio.
+Sem `PHONE_PILOT_ADB`, o servidor usa o adb do `config.json`, depois a cópia em `tools\platform-tools`, depois o do `PATH`. Use sempre o mesmo adb em tudo que mexe nos celulares. Um adb de outra versão derruba o servidor do adb que está rodando, e todo programa que usa os celulares perde a conexão. Alguns programas trazem um adb antigo próprio.
 
 O ffmpeg é opcional. Com ele, os prints vão para o agente em JPEG, menores, e o `zoom` funciona. Sem ele, o `screenshot` manda PNG e o `zoom` para com erro.
 
@@ -125,10 +125,10 @@ Com `--details`, cada linha ganha `manufacturer`, `android` e `marketName`, lido
 {
   "server": { "version": "0.1.0" },
   "node": { "version": "22.12.0", "ok": true },
-  "home": "C:\\Users\\voce\\.borges-android",
-  "config": { "path": "C:\\Users\\voce\\.borges-android\\config.json", "exists": true, "error": "", "phones": 1 },
-  "adb": { "path": "C:\\Users\\voce\\.borges-android\\tools\\platform-tools\\adb.exe", "found": true, "version": "36.0.0-13206524", "error": "" },
-  "scrcpy": { "path": "C:\\Users\\voce\\.borges-android\\tools\\scrcpy\\scrcpy.exe", "found": true, "version": "3.3.1", "error": "" },
+  "home": "C:\\Users\\voce\\.phone-pilot",
+  "config": { "path": "C:\\Users\\voce\\.phone-pilot\\config.json", "exists": true, "error": "", "phones": 1 },
+  "adb": { "path": "C:\\Users\\voce\\.phone-pilot\\tools\\platform-tools\\adb.exe", "found": true, "version": "36.0.0-13206524", "error": "" },
+  "scrcpy": { "path": "C:\\Users\\voce\\.phone-pilot\\tools\\scrcpy\\scrcpy.exe", "found": true, "version": "3.3.1", "error": "" },
   "ffmpeg": { "path": "ffmpeg", "found": false, "version": "", "error": "ffmpeg não encontrado" },
   "phones": { "configured": 1, "inAdb": 1, "ready": 1, "list": [], "error": "" }
 }
@@ -148,15 +148,15 @@ A janela reabre onde estava, mesmo depois de você mudar ela de lugar. O ícone 
 
 `status`, `zoom`, `list_apps`, `list_media`, `pull_media`, `copy_media` e `post_guide` não abrem janela.
 
-`mirror.enabled: false` no `config.json` ou `BORGES_ANDROID_MIRROR=off` desligam a janela automática. O comando `mirror`, que é o clique no ícone da bandeja, abre a janela mesmo assim. A saída do scrcpy fica em `logs\scrcpy-<serial>.log`.
+`mirror.enabled: false` no `config.json` ou `PHONE_PILOT_MIRROR=off` desligam a janela automática. O comando `mirror`, que é o clique no ícone da bandeja, abre a janela mesmo assim. A saída do scrcpy fica em `logs\scrcpy-<serial>.log`.
 
 ## A seta do agente
 
 Enquanto o agente age, o celular mostra uma seta roxa onde cada toque vai cair, com uma palavra curta ao lado: tocando, digitando, rolando, abrindo, lendo, olhando, pensando. A seta aparece no celular e na janela do scrcpy. Os prints que o agente recebe nunca mostram a seta.
 
-A seta é um programa pequeno, `cursor/borges-cursor.jar`. O servidor copia o programa para `/data/local/tmp` e roda como o usuário do shell, do mesmo jeito que o scrcpy roda a parte dele no celular. Nada é instalado e nenhuma configuração muda. Quando o servidor fecha, o programa fecha junto e a seta some.
+A seta é um programa pequeno, `cursor/phone-pilot-cursor.jar`. O servidor copia o programa para `/data/local/tmp` e roda como o usuário do shell, do mesmo jeito que o scrcpy roda a parte dele no celular. Nada é instalado e nenhuma configuração muda. Quando o servidor fecha, o programa fecha junto e a seta some.
 
-`pointer.enabled: false` no `config.json` ou `BORGES_ANDROID_POINTER=off` desligam a seta. Quem chama com `BORGES_ANDROID_OWNER` fica sem a seta, a não ser com `BORGES_ANDROID_POINTER=on`. O robô de postagens chama assim, porque ninguém está olhando e cada passo fica mais rápido sem ela. Se o celular não deixar o programa desenhar, o servidor segue sem a seta e tenta de novo 5 minutos depois. O `status` diz por quê.
+`pointer.enabled: false` no `config.json` ou `PHONE_PILOT_POINTER=off` desligam a seta. Quem chama com `PHONE_PILOT_OWNER` fica sem a seta, a não ser com `PHONE_PILOT_POINTER=on`. O robô de postagens chama assim, porque ninguém está olhando e cada passo fica mais rápido sem ela. Se o celular não deixar o programa desenhar, o servidor segue sem a seta e tenta de novo 5 minutos depois. O `status` diz por quê.
 
 Para compilar a seta de novo, rode `bash cursor/build.sh` com `JAVA_HOME` apontando para um JDK 11 ou mais novo e `ANDROID_SDK_ROOT` (ou `ANDROID_HOME`) apontando para o Android SDK. O SDK precisa de `platforms/android-36` e `build-tools/35.0.0`. `ANDROID_PLATFORM` e `BUILD_TOOLS` trocam essas versões. O servidor copia o jar novo para cada celular na próxima vez que a seta começa.
 

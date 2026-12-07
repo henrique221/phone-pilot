@@ -1,7 +1,7 @@
 <!--
-X (Twitter) guide for borges-android (the post_guide tool and the scheduled poster).
+X (Twitter) guide for phone-pilot (the post_guide tool and the scheduled poster).
 
-UNTESTED: written from the X Android app's usual layout and the borges-android tools; it has never posted
+UNTESTED: written from the X Android app's usual layout and the phone-pilot tools; it has never posted
 from a phone. The only thing checked is that the app lists com.twitter.android/com.twitter.composer.ComposerActivity
 among its text share screens (XChatShareActivity, the other one, sends a direct message).
 

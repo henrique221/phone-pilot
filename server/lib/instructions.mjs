@@ -8,10 +8,10 @@ const others = (config) => config.phones.filter((p) => !p.default);
 
 // The device argument of every tool that acts on one phone.
 export function deviceHint(config, env = process.env) {
-  const forced = text(env.BORGES_ANDROID_SERIAL);
+  const forced = text(env.PHONE_PILOT_SERIAL);
   const main = config.phones.find((p) => p.default);
   const parts = ['Which phone.'];
-  if (forced) parts.push(`Leave it out for the phone BORGES_ANDROID_SERIAL names ("${forced}").`);
+  if (forced) parts.push(`Leave it out for the phone PHONE_PILOT_SERIAL names ("${forced}").`);
   else if (main) parts.push(`Leave it out for "${main.name}", the default.`);
   else parts.push('Leave it out when only one phone is connected.');
   if (others(config).length) {
@@ -34,8 +34,8 @@ export function pullHint(config) {
 }
 
 function phonesParagraph(config, env) {
-  const forced = text(env.BORGES_ANDROID_SERIAL);
-  const lead = forced ? `BORGES_ANDROID_SERIAL="${forced}" picks the phone for every tool without device. ` : '';
+  const forced = text(env.PHONE_PILOT_SERIAL);
+  const lead = forced ? `PHONE_PILOT_SERIAL="${forced}" picks the phone for every tool without device. ` : '';
   const missing = 'A missing phone ([sem-celular], [nao-autorizado]): tell the user instead of switching tools or phones.';
   if (!config.phones.length) {
     return `${lead}Phones: none in config.json. A tool without device acts on the only phone connected to adb and stops with `

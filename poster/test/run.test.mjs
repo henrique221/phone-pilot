@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { normalizeConfig } from '../../server/lib/config.mjs';
@@ -56,12 +56,12 @@ describe('a round', () => {
     assert.match(system, /Post as "Página Teste"/);
     assert.match(system, /Phone: PHONE0001 \(pass device="PHONE0001"/);
     assert.doesNotMatch(system, /\{\{/);
-    assert.deepEqual(call.mcp.mcpServers['borges-android'], {
+    assert.deepEqual(call.mcp.mcpServers['phone-pilot'], {
       type: 'stdio', command: 'C:\\Tools\\node.exe', args: [join(h, 'server.mjs')],
-      env: { BORGES_ANDROID_HOME: h, BORGES_ANDROID_OWNER: 'poster', BORGES_ANDROID_SERIAL: 'PHONE0001' },
+      env: { PHONE_PILOT_HOME: h, PHONE_PILOT_OWNER: 'poster', PHONE_PILOT_SERIAL: 'PHONE0001' },
     });
     assert.equal('ANTHROPIC_API_KEY' in call.env, false);
-    assert.equal(call.env.BORGES_ANDROID_HOME, h);
+    assert.equal(call.env.PHONE_PILOT_HOME, h);
 
     assert.ok(inDone(h, 'a.md') && inDone(h, 'pic.png') && inDone(h, 'shared.png'));
     assert.ok(!inQueue(h, 'a.md') && !inQueue(h, 'pic.png'));
@@ -87,9 +87,10 @@ describe('a round', () => {
     }
     assert.ok(inFailed(h, 'a.md') && inFailed(h, 'v.png'));
     assert.deepEqual(historyOf(h).map((e) => e.moved || ''), ['', '', 'failed']);
-    // Moved back by hand, it gets its attempts again.
-    writeFileSync(join(queueDir(h), 'a.md'), readFileSync(join(h, 'posts', 'failed', 'a.md')));
-    writeFileSync(join(queueDir(h), 'v.png'), 'png');
+    // Moved back by hand, it gets its attempts again. The copies are dated on the test's clock: a post is only
+    // due once it is queued, and a real mtime falls after NOW.
+    writeFile(join(queueDir(h), 'a.md'), readFileSync(join(h, 'posts', 'failed', 'a.md')), minutes(25));
+    writeFile(join(queueDir(h), 'v.png'), 'png', minutes(25));
     const again = await runRound({}, { ...deps(h, fakeRunner(answer('failed'))), now: () => minutes(30) });
     assert.equal(again.status, 'failed');
     assert.ok(inQueue(h, 'a.md'));
@@ -133,7 +134,7 @@ describe('a round', () => {
     const runner = fakeRunner(answer('blocked', 'Locked.'), answer('posted', 'Done.'));
     const r = await runRound({}, deps(h, runner));
     assert.deepEqual([r.status, r.phone], ['posted', 'Reserva']);
-    assert.deepEqual(runner.calls.map((c) => c.mcp.mcpServers['borges-android'].env.BORGES_ANDROID_SERIAL), ['PHONE0001', 'PHONE0002']);
+    assert.deepEqual(runner.calls.map((c) => c.mcp.mcpServers['phone-pilot'].env.PHONE_PILOT_SERIAL), ['PHONE0001', 'PHONE0002']);
     assert.match(valueOf(runner.calls[1].args, '--system-prompt'), /device="PHONE0002"/);
     assert.deepEqual(historyOf(h).map((e) => [e.phone, e.status]), [['Principal', 'blocked'], ['Reserva', 'posted']]);
   });
@@ -260,7 +261,7 @@ describe('dry run and lock', () => {
     assert.equal(runner.calls.length, 0);
     const printed = d.printed.join('\n');
     assert.match(printed, /C:\\Tools\\claude\.exe --print --output-format json --json-schema/);
-    assert.match(printed, /--tools "" --restricted --strict-mcp-config --mcp-config <mcp\.json> --allowedTools mcp__borges-android/);
+    assert.match(printed, /--tools "" --restricted --strict-mcp-config --mcp-config <mcp\.json> --allowedTools mcp__phone-pilot/);
     assert.match(printed, /--system-prompt "<prompt de sistema abaixo>" --model sonnet --effort medium/);
     assert.match(printed, /# Guide for LinkedIn/);
     assert.match(printed, /<post>\nhi\n<\/post>/);

@@ -1,5 +1,5 @@
 <!--
-LinkedIn guide for borges-android (the post_guide tool and the scheduled poster).
+LinkedIn guide for phone-pilot (the post_guide tool and the scheduled poster).
 
 Tested on a real phone, LinkedIn Android app in Portuguese on Android 16, December 2026: posting as a company
 page that the signed-in member manages, with text only and with text plus one image. The flow below is that one

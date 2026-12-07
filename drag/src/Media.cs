@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 
-namespace BorgesAndroid.Drag {
+namespace PhonePilot.Drag {
     // One photo or video in the phone's MediaStore.
     public sealed class MediaItem {
         public long Id;

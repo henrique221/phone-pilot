@@ -135,7 +135,7 @@ export function wantedSerial(want, { phones = {}, fallback = '' } = {}) {
   return !hits.length && /^[a-z0-9]{8,}$/i.test(want) ? want : null;
 }
 
-// The phone for an action. want is the tool's device argument (or BORGES_ANDROID_SERIAL); with none, the
+// The phone for an action. want is the tool's device argument (or PHONE_PILOT_SERIAL); with none, the
 // default phone and only it: another phone only when asked for, so a post never leaves from the wrong one.
 // With no default (no phone in config.json), the only phone in adb.
 export function pickPhone(list, { want = '', fallback = '', phones = {} } = {}) {

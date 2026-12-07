@@ -1,7 +1,7 @@
 <!--
-Threads guide for borges-android (the post_guide tool and the scheduled poster).
+Threads guide for phone-pilot (the post_guide tool and the scheduled poster).
 
-UNTESTED: written from the Threads Android app's usual layout and the borges-android tools; it has never posted
+UNTESTED: written from the Threads Android app's usual layout and the phone-pilot tools; it has never posted
 from a phone. The only thing checked is that the app lists
 com.instagram.barcelona/.handleractivity.BarcelonaShareHandlerActivity among its text share screens.
 

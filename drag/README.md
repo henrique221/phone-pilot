@@ -14,13 +14,13 @@ O programa só lê o celular pelo adb, sem tocar na tela, então não atrapalha 
 
 ## Qual adb
 
-O mesmo do resto do borges-android, nesta ordem: a variável `BORGES_ADB`; o `adb` do `config.json`, se esse arquivo existir; `tools\platform-tools\adb.exe` na pasta de instalação; o `adb` do `PATH`. Um adb de outra versão, como a cópia mais velha que alguns apps de câmera e de tela virtual trazem, derruba o servidor do adb que os outros programas usam.
+O mesmo do resto do phone-pilot, nesta ordem: a variável `PHONE_PILOT_ADB`; o `adb` do `config.json`, se esse arquivo existir; `tools\platform-tools\adb.exe` na pasta de instalação; o `adb` do `PATH`. Um adb de outra versão, como a cópia mais velha que alguns apps de câmera e de tela virtual trazem, derruba o servidor do adb que os outros programas usam.
 
-O `config.json` é o da pasta de instalação, ou o da variável `BORGES_ANDROID_CONFIG`. O programa lê o arquivo de novo a cada janela nova, então uma mudança vale sem reabrir nada.
+O `config.json` é o da pasta de instalação, ou o da variável `PHONE_PILOT_CONFIG`. O programa lê o arquivo de novo a cada janela nova, então uma mudança vale sem reabrir nada.
 
 ## Abrir e fechar
 
-A tarefa `borges-android arrastar` do Agendador de Tarefas abre o programa 15 s depois que você entra no Windows. Ele não tem janela. O que ele faz fica em `logs\drag.log`, na pasta de instalação. Quando passa de 1 MB, o log vai para `drag.log.1` e começa de novo.
+A tarefa `phone-pilot arrastar` do Agendador de Tarefas abre o programa 15 s depois que você entra no Windows. Ele não tem janela. O que ele faz fica em `logs\drag.log`, na pasta de instalação. Quando passa de 1 MB, o log vai para `drag.log.1` e começa de novo.
 
 Instalar ou atualizar, e abrir agora:
 
@@ -30,11 +30,11 @@ Desligar (fecha o programa e tira a tarefa; os arquivos ficam):
 
     powershell -NoProfile -ExecutionPolicy Bypass -File drag\install-drag.ps1 [-HomeDir <pasta>] -Remove
 
-`-HomeDir` é a pasta de instalação. O padrão é a variável `BORGES_ANDROID_HOME`, senão `%USERPROFILE%\.borges-android`. Sem `-Exe`, o script compila o `drag.exe` em `app\drag\bin` quando ele falta ou quando o código é mais novo. Com `-Exe`, copia esse arquivo. A cópia aberta só fecha quando a nova está pronta, então uma compilação que falha não deixa você sem o programa. `-NoStart` não abre o programa agora: a tarefa abre no próximo logon.
+`-HomeDir` é a pasta de instalação. O padrão é a variável `PHONE_PILOT_HOME`, senão `%USERPROFILE%\.phone-pilot`. Sem `-Exe`, o script compila o `drag.exe` em `app\drag\bin` quando ele falta ou quando o código é mais novo. Com `-Exe`, copia esse arquivo. A cópia aberta só fecha quando a nova está pronta, então uma compilação que falha não deixa você sem o programa. `-NoStart` não abre o programa agora: a tarefa abre no próximo logon.
 
 Fechar o programa sem tirar a tarefa, no PowerShell:
 
-    [Threading.EventWaitHandle]::OpenExisting('Local\BorgesAndroid.Drag.Exit').Set()
+    [Threading.EventWaitHandle]::OpenExisting('Local\PhonePilot.Drag.Exit').Set()
 
 ## Linha de comando
 
@@ -42,9 +42,9 @@ Fechar o programa sem tirar a tarefa, no PowerShell:
 
 `--home` é a pasta de instalação, com o mesmo padrão do `-HomeDir`. A tarefa sempre passa `--home`. Uma opção errada vai para o log, e o programa sai com código 2.
 
-`--serial` e `--folder` abrem uma cópia de teste ao lado da normal. Ela só olha as janelas desse celular e só essa pasta, no lugar da pasta de envio do scrcpy. `--pasta` é o nome antigo de `--folder` e continua valendo. A cópia de teste grava em `logs\drag-test.log` e tem nomes próprios no Windows (`Local\BorgesAndroid.Drag.Test` e `Local\BorgesAndroid.Drag.Test.Exit`), então não trava nem fecha a normal. Para fechá-la:
+`--serial` e `--folder` abrem uma cópia de teste ao lado da normal. Ela só olha as janelas desse celular e só essa pasta, no lugar da pasta de envio do scrcpy. `--pasta` é o nome antigo de `--folder` e continua valendo. A cópia de teste grava em `logs\drag-test.log` e tem nomes próprios no Windows (`Local\PhonePilot.Drag.Test` e `Local\PhonePilot.Drag.Test.Exit`), então não trava nem fecha a normal. Para fechá-la:
 
-    [Threading.EventWaitHandle]::OpenExisting('Local\BorgesAndroid.Drag.Test.Exit').Set()
+    [Threading.EventWaitHandle]::OpenExisting('Local\PhonePilot.Drag.Test.Exit').Set()
 
 ## Compilar
 
@@ -60,13 +60,13 @@ Não precisa do Visual Studio. O `build.ps1` usa o compilador C# do Visual Studi
 
 O `unit.exe` não usa celular, adb nem arquivos.
 
-O `e2e.exe <id do adb>` precisa de um celular no adb e do ffmpeg no `PATH`. Ele usa só a pasta `/sdcard/DCIM/borges-android-teste/` do celular e apaga essa pasta no fim. Manda para lá alguns arquivos pequenos e um de 20 MB. O adb é o mesmo que o `drag.exe` usaria sem `--home`.
+O `e2e.exe <id do adb>` precisa de um celular no adb e do ffmpeg no `PATH`. Ele usa só a pasta `/sdcard/DCIM/phone-pilot-teste/` do celular e apaga essa pasta no fim. Manda para lá alguns arquivos pequenos e um de 20 MB. O adb é o mesmo que o `drag.exe` usaria sem `--home`.
 
 ## Arquivos
 
 | Arquivo | O que é |
 |---|---|
-| `src\Program.cs` | início: uma cópia só por sessão (trava `Local\BorgesAndroid.Drag`), e o evento `Local\BorgesAndroid.Drag.Exit`, que a fecha |
+| `src\Program.cs` | início: uma cópia só por sessão (trava `Local\PhonePilot.Drag`), e o evento `Local\PhonePilot.Drag.Exit`, que a fecha |
 | `src\Options.cs` | a linha de comando e os nomes no Windows |
 | `src\Layout.cs` | a pasta de instalação, o `config.json`, o log e qual adb usar |
 | `src\Watcher.cs` | acha as janelas do scrcpy e, a cada 2 s, olha a pasta de envio das que estão à vista |

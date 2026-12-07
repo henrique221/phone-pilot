@@ -6,12 +6,12 @@ import { doctorReport, nodeInfo, parseVersion } from '../lib/doctor.mjs';
 const A = 'R5CT11111111';
 const LOADED = {
   config: normalizeConfig({ phones: [{ serial: A, name: 'Galaxy A55' }] }),
-  path: 'C:\\Users\\Teste\\.borges-android\\config.json',
-  home: 'C:\\Users\\Teste\\.borges-android',
+  path: 'C:\\Users\\Teste\\.phone-pilot\\config.json',
+  home: 'C:\\Users\\Teste\\.phone-pilot',
   exists: true,
   error: '',
 };
-const ENV = { BORGES_ADB: 'C:\\t\\adb.exe', BORGES_SCRCPY: 'C:\\t\\scrcpy.exe', BORGES_FFMPEG: 'C:\\t\\ffmpeg.exe' };
+const ENV = { PHONE_PILOT_ADB: 'C:\\t\\adb.exe', PHONE_PILOT_SCRCPY: 'C:\\t\\scrcpy.exe', PHONE_PILOT_FFMPEG: 'C:\\t\\ffmpeg.exe' };
 const PRINTS = {
   'C:\\t\\adb.exe': 'Android Debug Bridge version 1.0.41\nVersion 36.0.0-13206524\nInstalled as C:\\t\\adb.exe\n',
   'C:\\t\\scrcpy.exe': 'scrcpy 3.3.1 <https://github.com/Genymobile/scrcpy>\n\nDependencies (compiled / linked):\n',

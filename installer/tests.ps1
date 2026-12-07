@@ -94,15 +94,15 @@ Test-Case 'Read-Choice sem perguntar devolve o padrão' {
     Assert-Equal 0 @((Read-Choice 'x' 3 @() $true).Items).Count
 }
 Test-Case 'Resolve-InstallDir: parâmetro, variável, padrão' {
-    $saved = $env:BORGES_ANDROID_HOME
+    $saved = $env:PHONE_PILOT_HOME
     try {
         Assert-Equal 'C:\x\y' (Resolve-InstallDir 'C:\x\y')
-        $env:BORGES_ANDROID_HOME = 'C:\z'
+        $env:PHONE_PILOT_HOME = 'C:\z'
         Assert-Equal 'C:\z' (Resolve-InstallDir '')
-        Remove-Item Env:\BORGES_ANDROID_HOME
-        Assert-Equal (Join-Path $env:USERPROFILE '.borges-android') (Resolve-InstallDir '')
+        Remove-Item Env:\PHONE_PILOT_HOME
+        Assert-Equal (Join-Path $env:USERPROFILE '.phone-pilot') (Resolve-InstallDir '')
     } finally {
-        if ($saved) { $env:BORGES_ANDROID_HOME = $saved } elseif (Test-Path Env:\BORGES_ANDROID_HOME) { Remove-Item Env:\BORGES_ANDROID_HOME }
+        if ($saved) { $env:PHONE_PILOT_HOME = $saved } elseif (Test-Path Env:\PHONE_PILOT_HOME) { Remove-Item Env:\PHONE_PILOT_HOME }
     }
 }
 Test-Case 'Test-SamePath ignora maiúsculas e barra no fim' {
@@ -287,15 +287,15 @@ Test-Case 'Copy-AppFiles troca a pasta inteira' {
 
 Write-Host 'Claude Code'
 Test-Case 'claude mcp add: nome, escopo, -e e -- na ordem certa' {
-    $script:HomeDir = 'C:\Users\Voce\.borges-android'
+    $script:HomeDir = 'C:\Users\Voce\.phone-pilot'
     $script:AppDir = Join-Path $script:HomeDir 'app'
     $script:Node = 'C:\Program Files\nodejs\node.exe'
     $cmd = Get-McpAddCommand 'user'
-    Assert-Equal 'mcp add borges-android -s user -e' (($cmd[0..5]) -join ' ')
-    Assert-Equal 'BORGES_ANDROID_HOME=C:\Users\Voce\.borges-android' $cmd[6]
+    Assert-Equal 'mcp add phone-pilot -s user -e' (($cmd[0..5]) -join ' ')
+    Assert-Equal 'PHONE_PILOT_HOME=C:\Users\Voce\.phone-pilot' $cmd[6]
     Assert-Equal '--' $cmd[7]
     Assert-Equal 'C:\Program Files\nodejs\node.exe' $cmd[8]
-    Assert-Equal 'C:\Users\Voce\.borges-android\app\server\server.mjs' $cmd[9]
+    Assert-Equal 'C:\Users\Voce\.phone-pilot\app\server\server.mjs' $cmd[9]
     $script:Node = $node
 }
 Test-Case 'Get-ClaudeExe nunca devolve o claude.ps1' {
@@ -305,15 +305,15 @@ Test-Case 'Get-ClaudeExe nunca devolve o claude.ps1' {
 Test-Case 'Install-Skill guarda a skill de outra origem e Remove-Skill só apaga a sua' {
     $dir = New-TempDir
     try {
-        $target = Join-Path $dir 'skills\borges-android'
+        $target = Join-Path $dir 'skills\phone-pilot'
         New-Item -ItemType Directory -Path $target | Out-Null
         Set-Content -LiteralPath (Join-Path $target 'SKILL.md') -Value 'skill de outra pessoa'
         Install-Skill (Join-Path $repo 'skill') $target
-        $backup = @(Get-ChildItem -LiteralPath (Join-Path $dir 'skills') -Directory | Where-Object { $_.Name -like 'borges-android.backup-*' })
+        $backup = @(Get-ChildItem -LiteralPath (Join-Path $dir 'skills') -Directory | Where-Object { $_.Name -like 'phone-pilot.backup-*' })
         Assert-Equal 1 $backup.Count 'backup'
         Assert-True (Test-Path -LiteralPath (Join-Path $target $script:SkillMarker)) 'marca'
         Install-Skill (Join-Path $repo 'skill') $target
-        Assert-Equal 1 @(Get-ChildItem -LiteralPath (Join-Path $dir 'skills') -Directory | Where-Object { $_.Name -like 'borges-android.backup-*' }).Count 'sem segundo backup'
+        Assert-Equal 1 @(Get-ChildItem -LiteralPath (Join-Path $dir 'skills') -Directory | Where-Object { $_.Name -like 'phone-pilot.backup-*' }).Count 'sem segundo backup'
         Remove-Skill $target
         Assert-True (-not (Test-Path -LiteralPath $target)) 'removida'
         Remove-Skill $backup[0].FullName

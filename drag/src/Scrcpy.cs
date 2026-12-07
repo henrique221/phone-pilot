@@ -4,7 +4,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace BorgesAndroid.Drag {
+namespace PhonePilot.Drag {
     // Which phone a scrcpy window shows, and where its own drag and drop puts files.
     public sealed class ScrcpyTarget {
         public string Serial;

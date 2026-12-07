@@ -1,17 +1,17 @@
-﻿# Shared code for the borges-android tray icon: config.json, the phones adb sees, the scrcpy window that shows
+﻿# Shared code for the phone-pilot tray icon: config.json, the phones adb sees, the scrcpy window that shows
 # each one, the tray's state file, the logon task, the Start-menu shortcut and the icon. tray.ps1, its
 # background job and install-tray.ps1 dot-source this file; tests.ps1 tests what needs no phone and no window.
-# Windows open through the borges-android server (`node server.mjs mirror <serial>`), the same code the MCP
+# Windows open through the phone-pilot server (`node server.mjs mirror <serial>`), the same code the MCP
 # server runs before a tool touches a phone: one opener, with each phone's title and port range and a lock per
 # phone, so the tray and an agent never open two windows for the same phone.
 
-$BorgesTray = @{
+$PhonePilotTray = @{
     Folder       = $PSScriptRoot
-    TaskName     = 'borges-android bandeja'
-    ShortcutName = 'Celulares (borges-android).lnk'
-    Mutex        = 'Local\BorgesAndroid.Tray'
-    ExitEvent    = 'Local\BorgesAndroid.Tray.Exit'
-    ShowEvent    = 'Local\BorgesAndroid.Tray.Show'
+    TaskName     = 'phone-pilot bandeja'
+    ShortcutName = 'Celulares (phone-pilot).lnk'
+    Mutex        = 'Local\PhonePilot.Tray'
+    ExitEvent    = 'Local\PhonePilot.Tray.Exit'
+    ShowEvent    = 'Local\PhonePilot.Tray.Show'
     MdnsId       = '^adb-(.+)-[^-.]+\._adb-tls-connect\._tcp\.?$'
     StateRank    = @{ 'device' = 0; 'unauthorized' = 1; 'authorizing' = 2; 'connecting' = 3; 'offline' = 4 }
     HomeDir      = ''
@@ -20,34 +20,34 @@ $BorgesTray = @{
 }
 
 function Import-TrayWin {
-    if (-not ('BorgesAndroid.Tray.Win' -as [type])) { Add-Type -Path (Join-Path $BorgesTray.Folder 'Win.cs') }
+    if (-not ('PhonePilot.Tray.Win' -as [type])) { Add-Type -Path (Join-Path $PhonePilotTray.Folder 'Win.cs') }
 }
 
 # --- The installation folder, its files and config.json.
 
-# -HomeDir, then BORGES_ANDROID_HOME, then %USERPROFILE%\.borges-android: the rule of the server
+# -HomeDir, then PHONE_PILOT_HOME, then %USERPROFILE%\.phone-pilot: the rule of the server
 # (server/lib/config.mjs) and of the installer. No trailing backslash.
-function Get-TrayHome([string]$HomeDir, [string]$EnvHome = $env:BORGES_ANDROID_HOME, [string]$UserProfile = $env:USERPROFILE) {
+function Get-TrayHome([string]$HomeDir, [string]$EnvHome = $env:PHONE_PILOT_HOME, [string]$UserProfile = $env:USERPROFILE) {
     foreach ($dir in $HomeDir, $EnvHome) {
         if (-not $dir -or -not $dir.Trim()) { continue }
         $full = [IO.Path]::GetFullPath($dir.Trim())
         if ($full.Length -gt 3) { $full = $full.TrimEnd('\') }
         return $full
     }
-    Join-Path $UserProfile '.borges-android'
+    Join-Path $UserProfile '.phone-pilot'
 }
 
 # Makes state\ and logs\ and points the log and the state file there.
 function Initialize-TrayHome([string]$HomeDir) {
     foreach ($name in 'state', 'logs') { [void][IO.Directory]::CreateDirectory((Join-Path $HomeDir $name)) }
-    $BorgesTray.HomeDir = $HomeDir
-    $BorgesTray.LogPath = Join-Path $HomeDir 'logs\tray.log'
-    $BorgesTray.StatePath = Join-Path $HomeDir 'state\tray.json'
+    $PhonePilotTray.HomeDir = $HomeDir
+    $PhonePilotTray.LogPath = Join-Path $HomeDir 'logs\tray.log'
+    $PhonePilotTray.StatePath = Join-Path $HomeDir 'state\tray.json'
 }
 
 # logs\tray.log, moved to tray.log.1 past 256 KB.
 function Write-TrayLog([string]$Text) {
-    $file = $BorgesTray.LogPath
+    $file = $PhonePilotTray.LogPath
     if (-not $file) { return }
     try {
         if ((Test-Path -LiteralPath $file) -and (Get-Item -LiteralPath $file).Length -gt 256KB) { Move-Item -Force -LiteralPath $file -Destination "$file.1" }
@@ -63,8 +63,8 @@ function Test-PathSafe([string]$Path) {
     try { Test-Path -LiteralPath $Path } catch { $false }
 }
 
-# BORGES_ANDROID_CONFIG, else <home>\config.json, as the server reads it.
-function Get-TrayConfigPath([string]$HomeDir, [string]$EnvConfig = $env:BORGES_ANDROID_CONFIG) {
+# PHONE_PILOT_CONFIG, else <home>\config.json, as the server reads it.
+function Get-TrayConfigPath([string]$HomeDir, [string]$EnvConfig = $env:PHONE_PILOT_CONFIG) {
     if ($EnvConfig -and $EnvConfig.Trim()) { return $EnvConfig.Trim() }
     Join-Path $HomeDir 'config.json'
 }
@@ -111,10 +111,10 @@ function Read-TrayConfig([string]$Path) {
     $config
 }
 
-# adb in the order of resolveTool (server/lib/config.mjs): BORGES_ADB, config.json's adb when the file exists,
+# adb in the order of resolveTool (server/lib/config.mjs): PHONE_PILOT_ADB, config.json's adb when the file exists,
 # the copy the installer put in <home>\tools, then the PATH. The tray and the server must run the same adb: an
 # adb of another version kills the running adb server, and every connection to the phones with it.
-function Resolve-TrayAdb([string]$HomeDir, [string]$ConfigAdb, [string]$EnvAdb = $env:BORGES_ADB) {
+function Resolve-TrayAdb([string]$HomeDir, [string]$ConfigAdb, [string]$EnvAdb = $env:PHONE_PILOT_ADB) {
     if ($EnvAdb -and $EnvAdb.Trim()) { return $EnvAdb.Trim() }
     if ($ConfigAdb -and (Test-PathSafe $ConfigAdb.Trim())) { return $ConfigAdb.Trim() }
     $bundled = Join-Path $HomeDir 'tools\platform-tools\adb.exe'
@@ -132,7 +132,7 @@ function Resolve-TrayNode([string]$Node) {
 }
 
 # The server sits beside this folder: tray\ and server\ in the repository, app\tray and app\server installed.
-function Get-TrayServerPath { Join-Path (Split-Path $BorgesTray.Folder) 'server\server.mjs' }
+function Get-TrayServerPath { Join-Path (Split-Path $PhonePilotTray.Folder) 'server\server.mjs' }
 
 # --- adb: the phones, by cable and by Wi-Fi.
 
@@ -167,14 +167,14 @@ function Invoke-Adb([string]$Adb, [string[]]$Arguments, [int]$Seconds = 5) {
 }
 
 function Get-LinkKind([string]$Id) {
-    if ($Id -match $BorgesTray.MdnsId -or $Id -like '*._adb-tls-connect.*' -or $Id -match ':\d+$') { return 'wifi' }
+    if ($Id -match $PhonePilotTray.MdnsId -or $Id -like '*._adb-tls-connect.*' -or $Id -match ':\d+$') { return 'wifi' }
     if ($Id -match '^emulator-\d+$') { return 'emulator' }
     'usb'
 }
 
 # The phone's own serial when the adb id carries it (USB, or the mDNS name); an ip:port does not.
 function Get-SerialFromId([string]$Id) {
-    if ($Id -match $BorgesTray.MdnsId) { return $Matches[1] }
+    if ($Id -match $PhonePilotTray.MdnsId) { return $Matches[1] }
     if ((Get-LinkKind $Id) -eq 'wifi') { return $null }
     $Id
 }
@@ -234,7 +234,7 @@ function Group-Phones($Links, $Services, $Known) {
     $Services = @($Services | Where-Object { $_ -and $_.Type -eq '_adb-tls-connect._tcp' })
     $phones = New-Object System.Collections.Generic.List[object]
     foreach ($group in ($Links | Group-Object { if ($_.Serial) { $_.Serial } else { $_.Id } })) {
-        $sorted = @($group.Group | Sort-Object { $r = $BorgesTray.StateRank[$_.State]; if ($null -eq $r) { 5 } else { $r } }, { if ($_.Kind -eq 'usb') { 0 } else { 1 } })
+        $sorted = @($group.Group | Sort-Object { $r = $PhonePilotTray.StateRank[$_.State]; if ($null -eq $r) { 5 } else { $r } }, { if ($_.Kind -eq 'usb') { 0 } else { 1 } })
         $best = $sorted[0]
         $serial = $group.Name
         $model = [string]($sorted | Where-Object { $_.Model } | Select-Object -First 1 -ExpandProperty Model)
@@ -386,14 +386,14 @@ function Get-MirrorError($Result, [string]$Serial, [string]$HomeDir) {
         if ($text -match '^\[nao-autorizado\]') { return 'toque em "Permitir" no aviso de depuração do celular' }
         return (($text -replace '^\[[\w-]+\]\s*', '') -replace '\s*Avise [^.]*\.', '').Trim()
     }
-    if ($status -eq 'sem-scrcpy') { return 'o borges-android não achou o scrcpy.exe' }
+    if ($status -eq 'sem-scrcpy') { return 'o phone-pilot não achou o scrcpy.exe' }
     if ($status -eq 'outra-chamada-abrindo') { return 'outra sessão está abrindo a janela desse celular agora; tente de novo em alguns segundos' }
     if ($status -eq 'nao-abriu') { return 'o scrcpy não abriu: ' + (Get-ScrcpyLogError (Get-MirrorLogPath $Serial $HomeDir)) }
-    "o borges-android respondeu ""$status"""
+    "o phone-pilot respondeu ""$status"""
 }
 
 # Asks the server for a phone's window: `node server.mjs mirror <serial>` connects the phone over Wi-Fi when
-# needed, then finds the scrcpy window that shows it or opens one. BORGES_ANDROID_HOME goes along, so the
+# needed, then finds the scrcpy window that shows it or opens one. PHONE_PILOT_HOME goes along, so the
 # server reads the same config.json and state\ as the tray.
 function Invoke-Mirror([string]$Serial, [string]$Node, [string]$Server, [string]$HomeDir, [int]$Seconds = 60) {
     $info = New-Object System.Diagnostics.ProcessStartInfo
@@ -406,14 +406,14 @@ function Invoke-Mirror([string]$Serial, [string]$Node, [string]$Server, [string]
     $info.RedirectStandardError = $true
     $info.StandardOutputEncoding = [Text.UTF8Encoding]::new($false)
     $info.StandardErrorEncoding = [Text.UTF8Encoding]::new($false)
-    $info.EnvironmentVariables['BORGES_ANDROID_HOME'] = $HomeDir
+    $info.EnvironmentVariables['PHONE_PILOT_HOME'] = $HomeDir
     $process = [System.Diagnostics.Process]::Start($info)
     try {
         $out = $process.StandardOutput.ReadToEndAsync()
         $err = $process.StandardError.ReadToEndAsync()
         if (-not $process.WaitForExit($Seconds * 1000)) {
             try { $process.Kill() } catch { }
-            return [pscustomobject]@{ status = 'erro'; error = "o borges-android não respondeu em $Seconds s" }
+            return [pscustomobject]@{ status = 'erro'; error = "o phone-pilot não respondeu em $Seconds s" }
         }
         $text = if ($out.Wait(2000)) { $out.Result } else { '' }
         $errText = if ($err.Wait(500)) { $err.Result } else { '' }
@@ -421,7 +421,7 @@ function Invoke-Mirror([string]$Serial, [string]$Node, [string]$Server, [string]
         foreach ($line in $errLines) { Write-TrayLog "mirror ${Serial}: $line" }
         $result = ConvertFrom-MirrorOutput $text
         if ($result) { return $result }
-        [pscustomobject]@{ status = 'erro'; error = "o borges-android saiu com $($process.ExitCode) sem resposta: $($errLines | Select-Object -Last 1)" }
+        [pscustomobject]@{ status = 'erro'; error = "o phone-pilot saiu com $($process.ExitCode) sem resposta: $($errLines | Select-Object -Last 1)" }
     } finally {
         $process.Dispose()
     }
@@ -437,8 +437,8 @@ function New-OpenResult([hashtable]$Base, [hashtable]$Fields) {
 # last saw it. Runs in the tray's background job, one phone at a time.
 function Open-PhoneScreen([string]$Serial, [string]$Name, [string]$Node, [string]$Server, [string]$HomeDir) {
     $base = @{ Serial = $Serial; Name = $(if ($Name) { $Name } else { $Serial }) }
-    if (-not (Test-PathSafe $Node)) { return New-OpenResult $base @{ Error = 'não achei o node.exe; instale o Node.js e rode o instalador do borges-android de novo' } }
-    if (-not (Test-PathSafe $Server)) { return New-OpenResult $base @{ Error = "não achei o servidor do borges-android em $Server" } }
+    if (-not (Test-PathSafe $Node)) { return New-OpenResult $base @{ Error = 'não achei o node.exe; instale o Node.js e rode o instalador do phone-pilot de novo' } }
+    if (-not (Test-PathSafe $Server)) { return New-OpenResult $base @{ Error = "não achei o servidor do phone-pilot em $Server" } }
     $m = Invoke-Mirror $Serial $Node $Server $HomeDir
     Write-TrayLog "$($base.Name), mirror: $(ConvertTo-Json -InputObject $m -Compress)"
     if (@('aberta', 'abriu') -notcontains [string]$m.status -or -not $m.pid) {
@@ -448,7 +448,7 @@ function Open-PhoneScreen([string]$Serial, [string]$Name, [string]$Node, [string
     $window = [IntPtr]::Zero
     $deadline = (Get-Date).AddSeconds($(if ($m.status -eq 'abriu') { 20 } else { 3 }))
     while ((Get-Date) -lt $deadline) {
-        $window = [BorgesAndroid.Tray.Win]::MainWindow($scrcpyPid)
+        $window = [PhonePilot.Tray.Win]::MainWindow($scrcpyPid)
         if ($window -ne [IntPtr]::Zero) { break }
         if (-not (Get-Process -Id $scrcpyPid -ErrorAction SilentlyContinue)) {
             return New-OpenResult $base @{ Error = 'o scrcpy fechou: ' + (Get-ScrcpyLogError (Get-MirrorLogPath $Serial $HomeDir)) }
@@ -458,7 +458,7 @@ function Open-PhoneScreen([string]$Serial, [string]$Name, [string]$Node, [string
     if ($window -eq [IntPtr]::Zero) {
         $line = [string](Get-CimInstance Win32_Process -Filter "ProcessId=$scrcpyPid" -ErrorAction SilentlyContinue).CommandLine
         if (Test-NoScreenScrcpy $line) {
-            return New-OpenResult $base @{ Error = "o borges-android tomou por janela um scrcpy que não mostra a tela, como uma gravação (pid $scrcpyPid). Tente de novo quando ele terminar." }
+            return New-OpenResult $base @{ Error = "o phone-pilot tomou por janela um scrcpy que não mostra a tela, como uma gravação (pid $scrcpyPid). Tente de novo quando ele terminar." }
         }
         return New-OpenResult $base @{ Ok = $true; Pid = $scrcpyPid; Error = 'a janela ainda não apareceu' }
     }
@@ -581,13 +581,13 @@ function Register-TrayTask([string]$TrayScript, [string]$HomeDir, [string]$Node)
     # No time limit (the default stops a task after 72 h) and normal priority, which scrcpy inherits.
     $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -Priority 5
     $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
-    Register-ScheduledTask -TaskName $BorgesTray.TaskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force `
-        -Description "Ícone do borges-android na bandeja: abre a tela de cada celular numa janela do scrcpy. Pasta: $HomeDir" | Out-Null
+    Register-ScheduledTask -TaskName $PhonePilotTray.TaskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force `
+        -Description "Ícone do phone-pilot na bandeja: abre a tela de cada celular numa janela do scrcpy. Pasta: $HomeDir" | Out-Null
 }
 
 function Unregister-TrayTask {
-    if (Get-ScheduledTask -TaskName $BorgesTray.TaskName -ErrorAction SilentlyContinue) {
-        Unregister-ScheduledTask -TaskName $BorgesTray.TaskName -Confirm:$false
+    if (Get-ScheduledTask -TaskName $PhonePilotTray.TaskName -ErrorAction SilentlyContinue) {
+        Unregister-ScheduledTask -TaskName $PhonePilotTray.TaskName -Confirm:$false
     }
 }
 
@@ -597,7 +597,7 @@ function Get-TrayTaskCom {
     $service = New-Object -ComObject Schedule.Service
     $service.Connect()
     $folder = $service.GetFolder('\')
-    $task = try { $folder.GetTask($BorgesTray.TaskName) } catch { $null }
+    $task = try { $folder.GetTask($PhonePilotTray.TaskName) } catch { $null }
     [pscustomobject]@{ Folder = $folder; Task = $task }
 }
 
@@ -636,7 +636,7 @@ function Test-StartedByClaudeApp {
     $false
 }
 
-function Get-StartMenuShortcutPath { Join-Path ([Environment]::GetFolderPath('Programs')) $BorgesTray.ShortcutName }
+function Get-StartMenuShortcutPath { Join-Path ([Environment]::GetFolderPath('Programs')) $PhonePilotTray.ShortcutName }
 
 function New-StartMenuShortcut([string]$TrayScript, [string]$HomeDir, [string]$Node, [string]$IconPath) {
     $command = Get-TrayCommand $TrayScript $HomeDir $Node
@@ -646,7 +646,7 @@ function New-StartMenuShortcut([string]$TrayScript, [string]$HomeDir, [string]$N
     $link.Arguments = $command.Arguments
     $link.WorkingDirectory = $command.WorkingDirectory
     $link.IconLocation = "$IconPath,0"
-    $link.Description = 'Ícone na bandeja que mostra a tela dos celulares no PC (borges-android)'
+    $link.Description = 'Ícone na bandeja que mostra a tela dos celulares no PC (phone-pilot)'
     $link.Save()
 }
 

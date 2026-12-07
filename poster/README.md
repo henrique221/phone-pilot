@@ -6,7 +6,7 @@ Na conversa, você pede o post e o agente segue o guia da rede. Com a aprovaçã
 
 Pelo robô, você deixa o post numa fila e uma tarefa do Agendador de Tarefas publica na hora marcada, sem ninguém olhando. O resto deste arquivo trata do robô.
 
-Os dois usam os mesmos guias e as mesmas ferramentas do borges-android.
+Os dois usam os mesmos guias e as mesmas ferramentas do phone-pilot.
 
 ## Os guias
 
@@ -16,7 +16,7 @@ Só o do LinkedIn foi testado num celular de verdade, com o app em português, p
 
 ## Pôr um post na fila
 
-A fila é a pasta `posts\queue`, dentro da pasta de instalação. Por padrão, `%USERPROFILE%\.borges-android\posts\queue`. Cada post é um arquivo `.md`:
+A fila é a pasta `posts\queue`, dentro da pasta de instalação. Por padrão, `%USERPROFILE%\.phone-pilot\posts\queue`. Cada post é um arquivo `.md`:
 
 ```
 ---
@@ -81,15 +81,15 @@ Para tirar a tarefa (a fila, o histórico e o `config.json` ficam):
 
     powershell -NoProfile -ExecutionPolicy Bypass -File app\poster\install-task.ps1 [-HomeDir <pasta>] -Remove
 
-`-HomeDir` é a pasta de instalação. O padrão é a variável `BORGES_ANDROID_HOME`, senão `%USERPROFILE%\.borges-android`. `-Node` é o `node.exe` que roda o robô, do Node 22 ou mais novo. Sem ele, vale o do `PATH`.
+`-HomeDir` é a pasta de instalação. O padrão é a variável `PHONE_PILOT_HOME`, senão `%USERPROFILE%\.phone-pilot`. `-Node` é o `node.exe` que roda o robô, do Node 22 ou mais novo. Sem ele, vale o do `PATH`.
 
-A tarefa se chama `borges-android postagens`. Ela roda `node poster.mjs run --home <pasta>` a cada `everyMinutes` minutos, dentro de `activeHours`, com o seu usuário, só enquanto você está no Windows, e sem janela. Os horários são lidos do `config.json` quando a tarefa é criada. Se você mudar `everyMinutes` ou `activeHours`, rode o `install-task.ps1` de novo.
+A tarefa se chama `phone-pilot postagens`. Ela roda `node poster.mjs run --home <pasta>` a cada `everyMinutes` minutos, dentro de `activeHours`, com o seu usuário, só enquanto você está no Windows, e sem janela. Os horários são lidos do `config.json` quando a tarefa é criada. Se você mudar `everyMinutes` ou `activeHours`, rode o `install-task.ps1` de novo.
 
 Com o robô desligado no `config.json`, a tarefa continua rodando, mas não posta nada.
 
-O robô chama o Claude Code (`claude.exe`) com o login que você fez nele, não com uma chave de API: antes de chamar, ele tira `ANTHROPIC_API_KEY` e `ANTHROPIC_AUTH_TOKEN` do ambiente. Se o Claude Code não estiver logado, rode `claude` e faça `/login`. O `claude.exe` é procurado na variável `BORGES_CLAUDE`, depois na instalação pelo npm, depois em `%USERPROFILE%\.local\bin` e por fim no `PATH`.
+O robô chama o Claude Code (`claude.exe`) com o login que você fez nele, não com uma chave de API: antes de chamar, ele tira `ANTHROPIC_API_KEY` e `ANTHROPIC_AUTH_TOKEN` do ambiente. Se o Claude Code não estiver logado, rode `claude` e faça `/login`. O `claude.exe` é procurado na variável `PHONE_PILOT_CLAUDE`, depois na instalação pelo npm, depois em `%USERPROFILE%\.local\bin` e por fim no `PATH`.
 
-Em cada rodada, o Claude Code roda sem janela e só com as ferramentas do borges-android: sem arquivos, sem terminal e sem internet. `list_media`, `pull_media` e `copy_media` ficam bloqueadas. O prompt leva as regras gerais e o guia da rede, e a mensagem leva o texto do post e os caminhos da mídia. O modelo é o de `posting.scheduler.model` (padrão `sonnet`).
+Em cada rodada, o Claude Code roda sem janela e só com as ferramentas do phone-pilot: sem arquivos, sem terminal e sem internet. `list_media`, `pull_media` e `copy_media` ficam bloqueadas. O prompt leva as regras gerais e o guia da rede, e a mensagem leva o texto do post e os caminhos da mídia. O modelo é o de `posting.scheduler.model` (padrão `sonnet`).
 
 ## Qual celular posta
 

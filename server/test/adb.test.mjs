@@ -11,14 +11,14 @@ test('run returns the exit code and what the program printed', async () => {
 });
 
 test('run says which program is missing', async () => {
-  const missing = join(tmpdir(), 'borges-android-sem-programa', 'adb.exe');
+  const missing = join(tmpdir(), 'phone-pilot-sem-programa', 'adb.exe');
   await assert.rejects(run(missing, ['devices']), (e) => e.message === `${missing} não encontrado`);
 });
 
 // adb pull holds its target open, without letting anyone delete it, until it ends. A pull that timed out must leave
 // a partial file that can be deleted at once. PowerShell stands in for adb: Node cannot open a file that way.
 test('run settles a timeout only once the program let go of its files', { skip: process.platform !== 'win32' }, async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'borges-android-run-'));
+  const dir = mkdtempSync(join(tmpdir(), 'phone-pilot-run-'));
   const file = join(dir, 'parcial.mp4');
   const ready = join(dir, 'pronto');
   const script = join(dir, 'segura.ps1');

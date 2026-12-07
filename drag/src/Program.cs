@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Threading;
 
-namespace BorgesAndroid.Drag {
+namespace PhonePilot.Drag {
     static class Program {
         // One normal copy runs per Windows session; the scheduled task starts it with --home. A copy started with
         // --serial or --folder is a test copy: it has Windows names of its own, so it runs beside the normal one, and it

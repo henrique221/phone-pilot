@@ -45,7 +45,7 @@ export function baseConfig() {
 
 // A home folder; change(config) edits the config before it is written.
 export function makeHome(change = () => {}) {
-  const home = mkdtempSync(join(tmpdir(), 'borges-poster-test-'));
+  const home = mkdtempSync(join(tmpdir(), 'phone-pilot-poster-test-'));
   const config = baseConfig();
   change(config);
   writeFileSync(join(home, 'config.json'), JSON.stringify(config, null, 2), 'utf8');
@@ -105,7 +105,7 @@ export function fakeRunner(...answers) {
 export function deps(home, runner, extra = {}) {
   const out = [];
   return {
-    env: { BORGES_ANDROID_HOME: home, ANTHROPIC_API_KEY: 'sk-test-not-real' },
+    env: { PHONE_PILOT_HOME: home, ANTHROPIC_API_KEY: 'sk-test-not-real' },
     now: () => NOW,
     runner,
     findClaude: () => 'C:\\Tools\\claude.exe',

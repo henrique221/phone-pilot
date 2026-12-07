@@ -1,7 +1,7 @@
 <!--
-TikTok guide for borges-android (the post_guide tool and the scheduled poster).
+TikTok guide for phone-pilot (the post_guide tool and the scheduled poster).
 
-UNTESTED: written from the TikTok Android app's usual layout and the borges-android tools; it has never posted
+UNTESTED: written from the TikTok Android app's usual layout and the phone-pilot tools; it has never posted
 from a phone. TikTok has no share screen that takes text, so the post goes through the app's own create button,
 and the description is typed: printable ASCII only. The scheduled poster refuses descriptions with other
 characters before it starts.

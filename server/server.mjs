@@ -1,4 +1,4 @@
-// borges-android: MCP server (stdio) that lets an agent see and drive the user's Android phones over adb, by USB
+// phone-pilot: MCP server (stdio) that lets an agent see and drive the user's Android phones over adb, by USB
 // or Wi-Fi: screenshots, the accessibility tree (uiautomator), taps, swipes, keys, text and share intents.
 // config.json (lib/config.mjs) lists the phones and the default one, and is read again whenever it changes;
 // lib/devices.mjs picks the phone for each tool and its connection. Before a tool touches or reads a phone's
@@ -47,13 +47,13 @@ function readVersion() {
 const VERSION = readVersion();
 const COMMAND = process.argv[2];
 const CLI = ['call', 'list', 'id', 'phones', 'mirror', 'doctor'].includes(COMMAND);
-const OWNER_ID = process.env.BORGES_ANDROID_OWNER || (CLI ? 'cli' : `mcp:${process.pid}`);
-const REMOTE_UI = '/data/local/tmp/borges-ui.xml';
-const REMOTE_SHARE = '/data/local/tmp/borges-share.txt';
+const OWNER_ID = process.env.PHONE_PILOT_OWNER || (CLI ? 'cli' : `mcp:${process.pid}`);
+const REMOTE_UI = '/data/local/tmp/phone-pilot-ui.xml';
+const REMOTE_SHARE = '/data/local/tmp/phone-pilot-share.txt';
 const OTHER_SESSION_MS = 30000;
 const POINTER_IDLE_MS = 5 * 60 * 1000;
 
-const log = (...a) => process.stderr.write(`[borges-android] ${a.join(' ')}\n`);
+const log = (...a) => process.stderr.write(`[phone-pilot] ${a.join(' ')}\n`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const clean = (v) => (v === undefined || v === null ? '' : String(v).trim());
 
@@ -176,11 +176,11 @@ async function reachOverWifi(serial) {
 
 const pick = (list, target) => pickPhone(list, { want: target, fallback: cfg.fallback, phones: cfg.phones });
 
-// The phone a tool acts on: its device argument, else BORGES_ANDROID_SERIAL, else the default phone in config.json,
+// The phone a tool acts on: its device argument, else PHONE_PILOT_SERIAL, else the default phone in config.json,
 // else the only phone in adb. The tools that only move files pass warm=false, so nothing starts on the phone for them.
 async function device(want, { warm = true } = {}) {
   const ready = (d) => (warm ? warmed(d) : d);
-  const target = clean(want) || clean(process.env.BORGES_ANDROID_SERIAL);
+  const target = clean(want) || clean(process.env.PHONE_PILOT_SERIAL);
   const cached = state.device;
   if (cached && cached.key === target && Date.now() - cached.at < 5000) return ready(cached.dev);
   let phone;
@@ -340,7 +340,7 @@ const pointerDevs = new Map(); // serial -> the Device last used for that phone
 let cursorJarPath = null;
 const cursorJar = () => (cursorJarPath ??= remoteJar());
 
-// Copies the arrow's program (cursor/borges-cursor.jar) to the phone and removes older builds of it.
+// Copies the arrow's program (cursor/phone-pilot-cursor.jar) to the phone and removes older builds of it.
 async function installCursor(dev) {
   await dev.push(LOCAL_JAR, cursorJar());
   await dev.shell(cleanupCommand(cursorJar()), { allowFail: true });
@@ -420,10 +420,10 @@ async function dumpXml(dev, full) {
   let why = '';
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     const out = await dev.shell(
-      `rm -f ${REMOTE_UI}; uiautomator dump ${full ? '' : '--compressed '}${REMOTE_UI} 2>&1; echo __BORGES__; cat ${REMOTE_UI} 2>/dev/null`,
+      `rm -f ${REMOTE_UI}; uiautomator dump ${full ? '' : '--compressed '}${REMOTE_UI} 2>&1; echo __PHONE_PILOT__; cat ${REMOTE_UI} 2>/dev/null`,
       { allowFail: true, timeout: 30000 },
     );
-    const [msg, xml = ''] = out.split('__BORGES__');
+    const [msg, xml = ''] = out.split('__PHONE_PILOT__');
     if (xml.includes('<hierarchy')) return xml;
     why = msg.trim();
     await sleep(700);
@@ -928,7 +928,7 @@ const TOOLS = [
       } else if (a.package) {
         target = ` -p ${checkPackage(a.package)}`;
       }
-      const local = join(tmpdir(), `borges-share-${process.pid}.txt`);
+      const local = join(tmpdir(), `phone-pilot-share-${process.pid}.txt`);
       writeFileSync(local, a.text, 'utf8');
       try {
         await dev.push(local, REMOTE_SHARE);
@@ -1229,7 +1229,7 @@ async function handle(msg) {
         result = {
           protocolVersion: params?.protocolVersion || '2025-06-18',
           capabilities: { tools: { listChanged: true } },
-          serverInfo: { name: 'borges-android', version: VERSION },
+          serverInfo: { name: 'phone-pilot', version: VERSION },
           instructions: instructions(),
         };
         break;
@@ -1320,7 +1320,7 @@ async function cli() {
     if (c.type === 'text') process.stdout.write(`${c.text}\n`);
     else {
       const ext = c.mimeType === 'image/png' ? 'png' : 'jpg';
-      const path = join(tmpdir(), `borges-android-${Date.now()}.${ext}`);
+      const path = join(tmpdir(), `phone-pilot-${Date.now()}.${ext}`);
       writeFileSync(path, Buffer.from(c.data, 'base64'));
       process.stdout.write(`[imagem] ${path}\n`);
     }

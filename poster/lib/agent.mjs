@@ -1,5 +1,5 @@
 // One headless Claude Code run that posts one queued post from the phone: the prompt, the MCP config that
-// gives it only the borges-android server, the claude command line, and reading its JSON answer.
+// gives it only the phone-pilot server, the claude command line, and reading its JSON answer.
 
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { AGENT_STATUSES } from './history.mjs';
 
 // The server sits beside the poster: <repo>\server and <home>\app\server alike.
 export const SERVER_PATH = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 'server', 'server.mjs');
-export const SERVER_NAME = 'borges-android';
+export const SERVER_NAME = 'phone-pilot';
 export const OWNER = 'poster';
 export const DEFAULT_EFFORT = 'medium';
 // Tools a post never needs: they list, copy and pull the owner's own photos.
@@ -34,7 +34,7 @@ const RUN_LINES = {
 
 export function systemPrompt({ label, mode, guide }) {
   return [
-    `You publish one queued post on ${label} from an Android phone, using only the borges-android tools. You run unattended on a schedule: nobody is watching and nobody can answer, so never ask or wait for anyone.`,
+    `You publish one queued post on ${label} from an Android phone, using only the phone-pilot tools. You run unattended on a schedule: nobody is watching and nobody can answer, so never ask or wait for anyone.`,
     '',
     'The post is between <post> and </post> in the message. The files to attach, if any, are listed after it with their absolute paths on the PC, for push_media. The text goes out exactly as written: never fix, shorten, translate or add to it.',
     '',
@@ -65,12 +65,12 @@ export function userMessage(post, { label, account }) {
 }
 
 export function mcpConfig({ node, server = SERVER_PATH, home, serial = '' }) {
-  const env = { BORGES_ANDROID_HOME: home, BORGES_ANDROID_OWNER: OWNER };
-  if (serial) env.BORGES_ANDROID_SERIAL = serial;
+  const env = { PHONE_PILOT_HOME: home, PHONE_PILOT_OWNER: OWNER };
+  if (serial) env.PHONE_PILOT_SERIAL = serial;
   return { mcpServers: { [SERVER_NAME]: { type: 'stdio', command: node, args: [server], env } } };
 }
 
-// Only the borges-android tools: no shell, no files, no other MCP server, nothing saved after the run.
+// Only the phone-pilot tools: no shell, no files, no other MCP server, nothing saved after the run.
 export function claudeArgs({ mcpConfigPath, system, model, effort = DEFAULT_EFFORT }) {
   return [
     '--print',
@@ -120,10 +120,10 @@ function envValue(env, name) {
   return key ? env[key] : undefined;
 }
 
-// claude.exe: BORGES_CLAUDE, the npm global install, the native installer, then the PATH. '' when missing.
+// claude.exe: PHONE_PILOT_CLAUDE, the npm global install, the native installer, then the PATH. '' when missing.
 // Only an .exe on Windows: an npm .cmd shim would need a shell, which breaks multi-line arguments.
 export function findClaude(env = process.env, exists = existsSync, platform = process.platform) {
-  const forced = envValue(env, 'BORGES_CLAUDE');
+  const forced = envValue(env, 'PHONE_PILOT_CLAUDE');
   if (forced) return forced;
   const win = platform === 'win32';
   const name = win ? 'claude.exe' : 'claude';

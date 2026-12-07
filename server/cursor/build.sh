@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds cursor/borges-cursor.jar (a dex that app_process runs on the phone) from src/.
+# Builds cursor/phone-pilot-cursor.jar (a dex that app_process runs on the phone) from src/.
 # Needs a JDK 11 or newer in JAVA_HOME, and the Android SDK in ANDROID_SDK_ROOT (or ANDROID_HOME) with
 # platforms/$ANDROID_PLATFORM/android.jar and build-tools/$BUILD_TOOLS/lib/d8.jar. Runs in Git Bash or any bash.
 set -euo pipefail
@@ -30,9 +30,9 @@ JAVA="$JDK/bin/java"
 OUT="$HERE/build"
 rm -rf "$OUT"
 mkdir -p "$OUT/classes"
-"$JAVAC" --release 11 -Xlint:-options -encoding UTF-8 -cp "$ANDROID_JAR" -d "$OUT/classes" "$HERE"/src/borges/*.java
+"$JAVAC" --release 11 -Xlint:-options -encoding UTF-8 -cp "$ANDROID_JAR" -d "$OUT/classes" "$HERE"/src/phonepilot/*.java
 find "$OUT/classes" -name '*.class' > "$OUT/classes.txt"
-"$JAVA" -cp "$D8" com.android.tools.r8.D8 --release --min-api 30 --lib "$ANDROID_JAR" --output "$OUT/borges-cursor.jar" $(cat "$OUT/classes.txt")
-mv "$OUT/borges-cursor.jar" "$HERE/borges-cursor.jar"
+"$JAVA" -cp "$D8" com.android.tools.r8.D8 --release --min-api 30 --lib "$ANDROID_JAR" --output "$OUT/phone-pilot-cursor.jar" $(cat "$OUT/classes.txt")
+mv "$OUT/phone-pilot-cursor.jar" "$HERE/phone-pilot-cursor.jar"
 rm -rf "$OUT"
-ls -la "$HERE/borges-cursor.jar"
+ls -la "$HERE/phone-pilot-cursor.jar"

@@ -23,13 +23,13 @@ A janela nova abre onde você deixou a última daquele celular, no mesmo monitor
 
 ## Abrir e fechar
 
-O ícone abre sozinho 10 s depois que você entra no Windows, pela tarefa "borges-android bandeja" do Agendador de Tarefas. Para abrir na mão, use o menu Iniciar: "Celulares (borges-android)". Se o ícone já estiver aberto, isso só mostra o menu dele.
+O ícone abre sozinho 10 s depois que você entra no Windows, pela tarefa "phone-pilot bandeja" do Agendador de Tarefas. Para abrir na mão, use o menu Iniciar: "Celulares (phone-pilot)". Se o ícone já estiver aberto, isso só mostra o menu dele.
 
 Para fechar, use "Sair". As janelas dos celulares continuam abertas. Para o ícone não abrir mais ao entrar no Windows, desmarque "Iniciar com o Windows".
 
 Não use `Stop-ScheduledTask` para fechar. Ele derruba só o conhost, e o ícone continua aberto.
 
-O instalador do borges-android chama o `install-tray.ps1`. Dá para rodar direto no PowerShell:
+O instalador do phone-pilot chama o `install-tray.ps1`. Dá para rodar direto no PowerShell:
 
 ```powershell
 .\install-tray.ps1             # instala ou atualiza, e abre o ícone
@@ -37,7 +37,7 @@ O instalador do borges-android chama o `install-tray.ps1`. Dá para rodar direto
 .\install-tray.ps1 -Remove     # fecha o ícone e tira a tarefa e o atalho
 ```
 
-Todos aceitam `-HomeDir <pasta>`, a pasta de instalação. Sem ele, vale a variável `BORGES_ANDROID_HOME` e depois `%USERPROFILE%\.borges-android`. A tarefa roda `<pasta>\app\tray\tray.ps1`, então essa cópia precisa existir antes. Instalar de novo fecha o ícone aberto e abre a versão nova.
+Todos aceitam `-HomeDir <pasta>`, a pasta de instalação. Sem ele, vale a variável `PHONE_PILOT_HOME` e depois `%USERPROFILE%\.phone-pilot`. A tarefa roda `<pasta>\app\tray\tray.ps1`, então essa cópia precisa existir antes. Instalar de novo fecha o ícone aberto e abre a versão nova.
 
 O `-Node <caminho do node.exe>` diz qual Node roda o servidor. Sem ele, o ícone procura o `node.exe` no PATH cada vez que abre. O `tray.ps1` aceita os mesmos `-HomeDir` e `-Node`.
 
@@ -45,13 +45,13 @@ O `-Node <caminho do node.exe>` diz qual Node roda o servidor. Sem ele, o ícone
 
 O ícone pergunta ao adb: `adb devices -l` e `adb mdns services`. O cabo e o Wi-Fi do mesmo aparelho viram um item só.
 
-O adb é o mesmo do servidor, escolhido na mesma ordem: a variável `BORGES_ADB`, o `adb` do `config.json` (se o arquivo existir), o `tools\platform-tools\adb.exe` da pasta de instalação e, por último, o do PATH. Um adb só para tudo importa, porque um adb de outra versão derruba o servidor do adb que está rodando, e as conexões com os celulares caem junto.
+O adb é o mesmo do servidor, escolhido na mesma ordem: a variável `PHONE_PILOT_ADB`, o `adb` do `config.json` (se o arquivo existir), o `tools\platform-tools\adb.exe` da pasta de instalação e, por último, o do PATH. Um adb só para tudo importa, porque um adb de outra versão derruba o servidor do adb que está rodando, e as conexões com os celulares caem junto.
 
 Os nomes vêm de `phones[]` no `config.json`, na ordem do arquivo. Um celular de fora da lista aparece com o nome do modelo. Um celular da lista que só anuncia a Depuração sem fio na rede também entra no menu, para reconectar.
 
 O ícone lê o `config.json` de novo a cada vez que o menu abre, então um nome trocado à mão aparece no clique seguinte. Arquivo faltando ou quebrado não para o ícone: ele usa o padrão e anota o motivo em `logs\tray.log`.
 
-Quem abre a janela é o servidor do borges-android, com `node ..\server\server.mjs mirror <serial>`. É o mesmo código que abre a janela quando um agente mexe no celular, com o mesmo título, a mesma faixa de portas e uma trava por celular. Assim o ícone e um agente nunca abrem duas janelas para o mesmo aparelho.
+Quem abre a janela é o servidor do phone-pilot, com `node ..\server\server.mjs mirror <serial>`. É o mesmo código que abre a janela quando um agente mexe no celular, com o mesmo título, a mesma faixa de portas e uma trava por celular. Assim o ícone e um agente nunca abrem duas janelas para o mesmo aparelho.
 
 O ícone conta qualquer janela do scrcpy, aberta por ele, por um agente ou por você. Ele reconhece o celular pelo `--serial` ou pelo título. Um scrcpy que não mostra a tela (gravação com `--no-window`, só o áudio ou `--otg`) não conta, a mesma regra do servidor.
 

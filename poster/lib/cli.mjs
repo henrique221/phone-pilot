@@ -17,7 +17,7 @@ Comandos
   new      Cria um post modelo na fila, para você escrever o texto.
 
 Opções
-  --home <pasta>            Pasta de instalação (padrão: BORGES_ANDROID_HOME ou %USERPROFILE%\\.borges-android).
+  --home <pasta>            Pasta de instalação (padrão: PHONE_PILOT_HOME ou %USERPROFILE%\\.phone-pilot).
   --file <post>             run: posta este arquivo agora, mesmo fora do horário, dos limites ou com o robô desligado.
   --rehearse, --publish     run: o modo desta rodada (padrão: posting.scheduler.mode).
   --dry                     run: mostra o prompt e o comando sem chamar o Claude Code.
@@ -121,7 +121,7 @@ export async function main(argv, deps = {}) {
     return command || values.help ? 0 : 2;
   }
   const env = { ...(deps.env || process.env) };
-  if (values.home) env.BORGES_ANDROID_HOME = resolve(values.home);
+  if (values.home) env.PHONE_PILOT_HOME = resolve(values.home);
   if (command === 'status') {
     out(statusReport(env, deps.now ? deps.now() : new Date()));
     return 0;

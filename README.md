@@ -1,4 +1,4 @@
-# borges-android
+# phone-pilot
 
 Deixa um agente do Claude Code ver e usar o seu celular Android pelo PC, pelo cabo USB ou pelo Wi-Fi.
 
@@ -18,7 +18,7 @@ Depois, abra o Claude Code e peça: "tire um print da tela do meu celular".
 
 ## Como funciona
 
-O Claude Code abre um pequeno servidor em Node, o servidor MCP do borges-android. Quando o agente chama uma ferramenta, como `screenshot` ou `tap`, o servidor manda o comando ao celular pelo adb, a ferramenta de depuração do próprio Android. A tela do celular aparece numa janela do PC pelo scrcpy, e uma seta no celular mostra onde o agente vai tocar.
+O Claude Code abre um pequeno servidor em Node, o servidor MCP do phone-pilot. Quando o agente chama uma ferramenta, como `screenshot` ou `tap`, o servidor manda o comando ao celular pelo adb, a ferramenta de depuração do próprio Android. A tela do celular aparece numa janela do PC pelo scrcpy, e uma seta no celular mostra onde o agente vai tocar.
 
 Junto com o servidor vêm três ajudas:
 
@@ -61,4 +61,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File drag\build.ps1 -Tests; drag\
 
 ## In English
 
-borges-android lets a Claude Code agent see and drive your Android phone from a Windows PC, over USB or Wi-Fi: screenshots, the accessibility tree, taps, typing, apps, photo transfer, and optional posting to social networks through each network's phone app. It is an MCP server (Node, no dependencies) on top of adb, with scrcpy windows, a tray icon, a drag-and-drop date fixer and a scheduled posting robot. Run `install.cmd`; it asks questions, downloads pinned and checksummed copies of adb and scrcpy, sets up your phone, and registers the server and its skill with Claude Code. The docs are in Brazilian Portuguese.
+phone-pilot lets a Claude Code agent see and drive your Android phone from a Windows PC, over USB or Wi-Fi: screenshots, the accessibility tree, taps, typing, apps, photo transfer, and optional posting to social networks through each network's phone app. It is an MCP server (Node, no dependencies) on top of adb, with scrcpy windows, a tray icon, a drag-and-drop date fixer and a scheduled posting robot. Run `install.cmd`; it asks questions, downloads pinned and checksummed copies of adb and scrcpy, sets up your phone, and registers the server and its skill with Claude Code. The docs are in Brazilian Portuguese.

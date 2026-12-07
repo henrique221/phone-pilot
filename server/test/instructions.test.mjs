@@ -35,10 +35,10 @@ test('the standing rules are always there; the OK before posting follows needsAp
   assert.ok(free.includes('Post, send, buy, delete or submit only what the user asked for.'));
 });
 
-test('the album, BORGES_ANDROID_SERIAL, the window and the arrow show up only when they apply', () => {
-  const custom = buildInstructions(normalizeConfig({ media: { album: 'Posts' } }), { env: { BORGES_ANDROID_SERIAL: B } });
+test('the album, PHONE_PILOT_SERIAL, the window and the arrow show up only when they apply', () => {
+  const custom = buildInstructions(normalizeConfig({ media: { album: 'Posts' } }), { env: { PHONE_PILOT_SERIAL: B } });
   assert.ok(custom.includes('the gallery album "Posts"') && !custom.includes('"Claude"'));
-  assert.ok(custom.includes('BORGES_ANDROID_SERIAL="XM0TEST00001" picks the phone for every tool without device.'));
+  assert.ok(custom.includes('PHONE_PILOT_SERIAL="XM0TEST00001" picks the phone for every tool without device.'));
   const bare = buildInstructions(CONFIG, { env: {}, mirror: false, pointer: false });
   assert.ok(!bare.includes('purple arrow') && !bare.includes('scrcpy'));
   const full = buildInstructions(CONFIG, { env: {} });
@@ -49,7 +49,7 @@ test('the argument descriptions name the configured phones', () => {
   assert.equal(deviceHint(CONFIG, {}), 'Which phone. Leave it out for "Galaxy A55", the default. Others in config.json: "Moto de testes"; '
     + 'only when the user or the task calls for one. A name, a serial, an adb id or part of the model works too.');
   assert.equal(deviceHint(NONE, {}), 'Which phone. Leave it out when only one phone is connected. A name, a serial, an adb id or part of the model works too.');
-  assert.ok(deviceHint(CONFIG, { BORGES_ANDROID_SERIAL: B }).startsWith('Which phone. Leave it out for the phone BORGES_ANDROID_SERIAL names ("XM0TEST00001").'));
+  assert.ok(deviceHint(CONFIG, { PHONE_PILOT_SERIAL: B }).startsWith('Which phone. Leave it out for the phone PHONE_PILOT_SERIAL names ("XM0TEST00001").'));
   assert.equal(phoneArgHint(CONFIG, 'The phone they are on'), 'The phone they are on: a name from config.json ("Galaxy A55", "Moto de testes"), a serial or part of the model.');
   assert.equal(phoneArgHint(NONE, 'The phone that gets them'), 'The phone that gets them: a serial or part of the model.');
   assert.ok(pullHint(NONE).endsWith('Default: Downloads\\Celulares\\<phone>.'));

@@ -1,10 +1,10 @@
-﻿# The borges-android tray icon: its menu lists the phones adb sees (cable or Wi-Fi) and shows each one's screen
-# in a scrcpy window, brought to the front, or opened by the borges-android server when there is none. Every 2 s
+﻿# The phone-pilot tray icon: its menu lists the phones adb sees (cable or Wi-Fi) and shows each one's screen
+# in a scrcpy window, brought to the front, or opened by the phone-pilot server when there is none. Every 2 s
 # it writes where each window is (state\tray.json), so the server reopens a window where the user left it.
-# The Task Scheduler task "borges-android bandeja" (install-tray.ps1) starts it at logon; README.md has the rest.
+# The Task Scheduler task "phone-pilot bandeja" (install-tray.ps1) starts it at logon; README.md has the rest.
 # Needs Windows PowerShell 5.1 (powershell.exe): its menu classes are not in PowerShell 7.
 #   tray.ps1 [-HomeDir <installation folder>] [-Node <path of node.exe>]
-# -HomeDir: default BORGES_ANDROID_HOME, else %USERPROFILE%\.borges-android. -Node: the node that runs the
+# -HomeDir: default PHONE_PILOT_HOME, else %USERPROFILE%\.phone-pilot. -Node: the node that runs the
 # server; default node.exe on the PATH.
 param(
     [string]$HomeDir = '',
@@ -21,7 +21,7 @@ if ($PSVersionTable.PSEdition -eq 'Core') {
     exit 1
 }
 $TrayScript = $PSCommandPath
-$StatePath = $BorgesTray.StatePath
+$StatePath = $PhonePilotTray.StatePath
 $IconPath = Join-Path $PSScriptRoot 'phone.ico'
 
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -29,16 +29,16 @@ Import-TrayWin
 
 # One tray at a time. A second start asks the first one to show its menu, then leaves.
 $created = $false
-$single = [System.Threading.Mutex]::new($true, $BorgesTray.Mutex, [ref]$created)
-$showSignal = [System.Threading.EventWaitHandle]::new($false, [System.Threading.EventResetMode]::AutoReset, $BorgesTray.ShowEvent)
-$quitSignal = [System.Threading.EventWaitHandle]::new($false, [System.Threading.EventResetMode]::AutoReset, $BorgesTray.ExitEvent)
+$single = [System.Threading.Mutex]::new($true, $PhonePilotTray.Mutex, [ref]$created)
+$showSignal = [System.Threading.EventWaitHandle]::new($false, [System.Threading.EventResetMode]::AutoReset, $PhonePilotTray.ShowEvent)
+$quitSignal = [System.Threading.EventWaitHandle]::new($false, [System.Threading.EventResetMode]::AutoReset, $PhonePilotTray.ExitEvent)
 if (-not $created) {
-    [void][BorgesAndroid.Tray.Win]::AllowSetForegroundWindow(-1)
+    [void][PhonePilot.Tray.Win]::AllowSetForegroundWindow(-1)
     [void]$showSignal.Set()
     exit 0
 }
 
-[void][BorgesAndroid.Tray.Win]::SetProcessDPIAware()
+[void][PhonePilot.Tray.Win]::SetProcessDPIAware()
 [System.Windows.Forms.Application]::EnableVisualStyles()
 [System.Windows.Forms.Application]::SetUnhandledExceptionMode([System.Windows.Forms.UnhandledExceptionMode]::CatchException)
 try { [System.Diagnostics.Process]::GetCurrentProcess().PriorityClass = [System.Diagnostics.ProcessPriorityClass]::Normal } catch { }
@@ -111,7 +111,7 @@ function Update-Config {
 }
 
 function Show-Warning([string]$Title, [string]$Text) {
-    if (-not $Text) { $Text = 'Mais detalhes em logs\tray.log, na pasta do borges-android.' }
+    if (-not $Text) { $Text = 'Mais detalhes em logs\tray.log, na pasta do phone-pilot.' }
     $notify.ShowBalloonTip(10000, (Limit-Text $Title 60), (Limit-Text $Text 250), [System.Windows.Forms.ToolTipIcon]::Warning)
 }
 
@@ -154,7 +154,7 @@ function Update-Windows {
         }
         $serial = $script:WindowSerial[$procId]
         if (-not $serial) { continue }
-        $area = [BorgesAndroid.Tray.Win]::ClientArea([BorgesAndroid.Tray.Win]::MainWindow($procId))
+        $area = [PhonePilot.Tray.Win]::ClientArea([PhonePilot.Tray.Win]::MainWindow($procId))
         if ($null -eq $area -or $area[2] -lt 120 -or $area[3] -lt 120) { continue }
         $old = $script:Placements[$serial]
         if ($old -and $old.At -and $old.X -eq $area[0] -and $old.Y -eq $area[1] -and $old.W -eq $area[2] -and $old.H -eq $area[3]) { continue }
@@ -175,7 +175,7 @@ function Update-Windows {
 function Get-OpenWindow([string]$Serial) {
     foreach ($procId in @($script:WindowSerial.Keys)) {
         if ($script:WindowSerial[$procId] -ne $Serial) { continue }
-        $window = [BorgesAndroid.Tray.Win]::MainWindow([int]$procId)
+        $window = [PhonePilot.Tray.Win]::MainWindow([int]$procId)
         if ($window -ne [IntPtr]::Zero) { return $window }
     }
     [IntPtr]::Zero
@@ -206,7 +206,7 @@ function Update-Menu {
 function Open-Phone([string]$Serial) {
     $window = Get-OpenWindow $Serial
     if ($window -ne [IntPtr]::Zero) {
-        [void][BorgesAndroid.Tray.Win]::Bring($window)
+        [void][PhonePilot.Tray.Win]::Bring($window)
         return
     }
     Start-OpenJob $Serial
@@ -249,7 +249,7 @@ function Receive-Jobs {
 
 function Complete-Open([string]$Serial, $Result) {
     if (-not $Result) {
-        Show-Warning 'Não abri a tela do celular' 'A tarefa terminou sem resposta. Mais detalhes em logs\tray.log, na pasta do borges-android.'
+        Show-Warning 'Não abri a tela do celular' 'A tarefa terminou sem resposta. Mais detalhes em logs\tray.log, na pasta do phone-pilot.'
         return
     }
     if ($Result.Pid) {
@@ -260,8 +260,8 @@ function Complete-Open([string]$Serial, $Result) {
         $what = if ($Result.AlreadyOpen) { 'já estava aberta' } else { 'aberta' }
         $note = if ($Result.Error) { ", $($Result.Error)" } else { '' }
         Write-TrayLog "$($Result.Name): janela $what, pid $($Result.Pid)$note"
-        if ($Result.Window -ne [IntPtr]::Zero) { [void][BorgesAndroid.Tray.Win]::Bring($Result.Window) }
-        else { Show-Warning "A tela do $($Result.Name) ainda não apareceu" 'O scrcpy está abrindo. Se a janela não vier, veja logs\tray.log na pasta do borges-android.' }
+        if ($Result.Window -ne [IntPtr]::Zero) { [void][PhonePilot.Tray.Win]::Bring($Result.Window) }
+        else { Show-Warning "A tela do $($Result.Name) ainda não apareceu" 'O scrcpy está abrindo. Se a janela não vier, veja logs\tray.log na pasta do phone-pilot.' }
         return
     }
     Write-TrayLog "$($Result.Name): não abriu: $($Result.Error)"

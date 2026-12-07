@@ -71,7 +71,7 @@ describe('new', () => {
     assert.equal(code, 0);
     const file = join(queueDir(h), '20261205-100000-linkedin.md');
     assert.ok(text.includes(`Post modelo criado: ${file}`));
-    const { config } = loadConfig({ BORGES_ANDROID_HOME: h });
+    const { config } = loadConfig({ PHONE_PILOT_HOME: h });
     let post = readPost(file);
     assert.deepEqual([post.network, post.account, post.when.getTime(), post.text], ['linkedin', 'Página Teste', new Date(2026, 11, 6, 9, 30).getTime(), '']);
     assert.deepEqual(post.problems, []);
@@ -119,7 +119,7 @@ describe('the command line', () => {
   test('run --home, --rehearse, --effort and --claude reach the round', async () => {
     const h = home();
     writePost(h, 'a.md', { network: 'x' }, 'hi');
-    const elsewhere = { env: { BORGES_ANDROID_HOME: join(h, 'not-this-one') } };
+    const elsewhere = { env: { PHONE_PILOT_HOME: join(h, 'not-this-one') } };
     let r = await run(['run', '--home', h, '--dry', '--rehearse', '--effort', 'none'], deps(h, fakeRunner(), elsewhere));
     assert.equal(r.code, 0);
     assert.match(r.text, /Ensaio a seco \(--dry\): a\.md no X, modo ensaio, pelo Principal\./);
@@ -137,7 +137,7 @@ describe('the command line', () => {
 
   test('poster.mjs runs on this Node and passes the exit code on', () => {
     const h = home();
-    const env = { ...process.env, BORGES_ANDROID_HOME: join(h, 'not-this-one'), BORGES_ANDROID_CONFIG: '' };
+    const env = { ...process.env, PHONE_PILOT_HOME: join(h, 'not-this-one'), PHONE_PILOT_CONFIG: '' };
     const ok = spawnSync(process.execPath, [POSTER, 'status', '--home', h], { env, encoding: 'utf8' });
     assert.equal(ok.status, 0, ok.stderr);
     assert.match(ok.stdout, /Robô: ligado/);
