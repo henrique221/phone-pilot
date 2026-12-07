@@ -59,6 +59,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tray\tests.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File drag\build.ps1 -Tests; drag\tests\bin\unit.exe
 ```
 
+## Licença
+
+MIT. O texto está em [LICENSE](LICENSE).
+
 ## In English
 
-phone-pilot lets a Claude Code agent see and drive your Android phone from a Windows PC, over USB or Wi-Fi: screenshots, the accessibility tree, taps, typing, apps, photo transfer, and optional posting to social networks through each network's phone app. It is an MCP server (Node, no dependencies) on top of adb, with scrcpy windows, a tray icon, a drag-and-drop date fixer and a scheduled posting robot. Run `install.cmd`; it asks questions, downloads pinned and checksummed copies of adb and scrcpy, sets up your phone, and registers the server and its skill with Claude Code. The docs are in Brazilian Portuguese.
+phone-pilot lets a Claude Code agent see and drive your Android phone from a Windows PC, over USB or Wi-Fi: screenshots, the accessibility tree, taps, typing, apps, photo transfer, and optional posting to social networks through each network's phone app. It is an MCP server (Node, no dependencies) on top of adb, with scrcpy windows, a tray icon, a drag-and-drop date fixer and a scheduled posting robot. Run `install.cmd`; it asks questions, downloads pinned and checksummed copies of adb and scrcpy, sets up your phone, and registers the server and its skill with Claude Code. The docs are in Brazilian Portuguese. MIT license.
